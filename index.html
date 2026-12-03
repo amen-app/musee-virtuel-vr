@@ -87,7 +87,7 @@ const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,200);cam
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);
 
 /* ---------- Chargement des photos et sons réels ---------- */
-const IMG={portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg'};
+const IMG={buste:'lumumba-1960-portrait.jpg',portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg'};
 const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3'};
 const listener=new THREE.AudioListener();camera.add(listener);const AC=listener.context;
 const VOIX=['intro1','intro2','intro3','pont','discours1','discours2','discours3','discours4','discours5','discours6','transition'];
@@ -234,7 +234,7 @@ function buildIntro(){
   groundMat=new THREE.MeshLambertMaterial({color:0x8e3b18,transparent:true,opacity:0});
   const gnd=new THREE.Mesh(new THREE.CircleGeometry(30,48),groundMat);gnd.rotation.x=-Math.PI/2;I.add(gnd);
   introHemi=new THREE.HemisphereLight(0xffd2a6,0x8a3410,0.8);I.add(introHemi);
-  introPortrait=photo('portrait',2.6,{soft:true});introPortrait.position.set(0,1.75,-4.2);introPortrait.userData.mat.opacity=0;I.add(introPortrait);
+  introPortrait=photo('buste',2.3,{soft:true});introPortrait.position.set(0,1.75,-4.2);introPortrait.userData.mat.opacity=0;I.add(introPortrait);
   const pts=new Float32Array(900);for(let i=0;i<900;i+=3){pts[i]=(Math.random()-0.5)*16;pts[i+1]=Math.random()*4;pts[i+2]=-Math.random()*18+3;}
   const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pts,3));
   dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xd08a5a,size:0.025,transparent:true,opacity:0.5}));I.add(dust);

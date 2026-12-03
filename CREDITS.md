@@ -5,7 +5,7 @@ Tous les fichiers viennent de Wikimedia Commons et sont dans le domaine public o
 ## Photos
 | Fichier | Source | Auteur | Licence |
 |---|---|---|---|
-| lumumba-1960.jpg | [Anefo 910-9740 De Congolese.jpg](https://commons.wikimedia.org/wiki/File:Anefo_910-9740_De_Congolese.jpg) — Bruxelles, janvier 1960 | Harry Pot / Anefo, Nationaal Archief | CC0 |
+| lumumba-1960.jpg (et lumumba-1960-portrait.jpg, recadrée) | [Anefo 910-9740 De Congolese.jpg](https://commons.wikimedia.org/wiki/File:Anefo_910-9740_De_Congolese.jpg) — Bruxelles, janvier 1960 | Harry Pot / Anefo, Nationaal Archief | CC0 |
 | signature-30-juin-1960.jpg | [Patrice Lumumba signs the document granting independence…](https://commons.wikimedia.org/wiki/File:Patrice_Lumumba_signs_the_document_granting_independence_to_the_Congo_next_to_Belgian_Prime_Minister_Gaston_Eyskens.jpg) | Congopresse | Domaine public |
 | kasavubu-30-juin-1960.jpg | [Congopresse 4.jpg](https://commons.wikimedia.org/wiki/File:Congopresse_4.jpg) | Congopresse | Domaine public |
 | gouvernement-1960.jpg | [First Congolese government.jpg](https://commons.wikimedia.org/wiki/File:First_Congolese_government.jpg) | E. Zute, Inforcongo | Domaine public |
@@ -24,3 +24,6 @@ Tous les fichiers viennent de Wikimedia Commons et sont dans le domaine public o
 
 ## Textes
 Les paroles marquées « Authentique » sont des extraits du discours de Patrice Lumumba du 30 juin 1960 et d'une phrase du discours du roi Baudouin du même jour. Les paroles marquées « Reconstitution » sont écrites pour le musée.
+
+## Voix
+Voix du narrateur : voix de synthèse gratuite (Microsoft « Henri », via edge-tts), pour le prototype seulement. Ce n'est pas la voix de Lumumba.
