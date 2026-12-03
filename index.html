@@ -164,7 +164,7 @@ const sub=canvasPanel(1024,300,1.45,(g,w,h,who,tag,text)=>{
   if(!text)return;rrect(g,6,6,w-12,h-12,26);g.fillStyle='rgba(12,7,4,0.8)';g.fill();
   g.fillStyle='#e3a53a';g.font=`600 32px ${SANS}`;g.textAlign='left';g.fillText(who||'',36,54);
   if(tag){g.fillStyle='#bfae95';g.font=`italic 25px ${SANS}`;g.textAlign='right';g.fillText(tag,w-36,54);}
-  g.fillStyle='#fff';g.font=((who||'').includes('ce qui se passe')?'italic ':'')+`40px ${SANS}`;wrap(g,text,36,112,w-72,48);
+  const fs=text.length>200?29:text.length>140?33:40;g.fillStyle='#fff';g.font=((who||'').includes('ce qui se passe')?'italic ':'')+`${fs}px ${SANS}`;wrap(g,text,36,104,w-72,Math.round(fs*1.2));
 },{depthTest:false,depthWrite:false});
 sub.position.set(0,-0.5,-1.8);sub.rotation.x=0.18;sub.renderOrder=1000;sub.visible=false;camera.add(sub);
 function setSub(who,tag,text){sub.visible=!!text;sub.userData.redraw(who,tag,text);}
@@ -401,7 +401,7 @@ async function palace(e){
 const M={g:G.memory,photos:{}};
 function buildMemory(){
   const g=M.g;
-  M.groundMat=new THREE.MeshLambertMaterial({color:0x8e3b18});
+  M.groundMat=new THREE.MeshLambertMaterial({color:0x8e3b18,depthWrite:false});
   const gnd=new THREE.Mesh(new THREE.CircleGeometry(40,48),M.groundMat);gnd.rotation.x=-Math.PI/2;g.add(gnd);
   M.hemi=new THREE.HemisphereLight(0xffe2c0,0x6a3418,1.8);g.add(M.hemi);
   const pts=new Float32Array(1200);for(let i=0;i<1200;i+=3){pts[i]=(Math.random()-0.5)*20;pts[i+1]=Math.random()*5;pts[i+2]=(Math.random()-0.5)*20;}
@@ -413,6 +413,7 @@ function mem(bg,ground,light,{near=6,far=40}={}){
   show('memory');scene.background.set(bg);scene.fog.color.set(bg);scene.fog.near=near;scene.fog.far=far;
   M.groundMat.color.set(ground);M.hemi.intensity=light;
   for(const p of Object.values(M.photos)){p.visible=false;p.userData.mat.opacity=0;}
+  for(const c of Object.values(M.clips)){c.visible=false;c.userData.mat.opacity=0;c.userData.v.pause();}
 }
 async function photoAt(key,slot='c',{h=2.4,dist=4.6,y=1.75,dur=2,bright=1}={}){
   if(!tex[key])await loadImg(key);
@@ -420,11 +421,30 @@ async function photoAt(key,slot='c',{h=2.4,dist=4.6,y=1.75,dur=2,bright=1}={}){
   if(!p){p=photo(key,h,{soft:true});M.photos[key]=p;M.g.add(p);}
   const a=SLOT[slot]??slot;p.position.set(Math.sin(a)*dist,y,-Math.cos(a)*dist);p.lookAt(0,y,0);
   p.userData.mat.color.setScalar(bright);p.visible=true;p.scale.setScalar(1);
-  tween(40,k=>p.scale.setScalar(1+k*0.05),t=>t);
+  const p0=p.position.clone(),dx=(Math.random()<.5?-1:1)*0.18;tween(40,k=>{p.scale.setScalar(1+k*0.06);p.position.x=p0.x+Math.cos(a)*dx*k;p.position.z=p0.z+Math.sin(a)*dx*k;p.position.y=p0.y+0.05*k;},t=>t);
   const o=p.userData.mat.opacity;await tween(dur,k=>p.userData.mat.opacity=lerp(o,0.97,k));
 }
+// Vraies images filmées de 1960 (actualités Universal Newsreel, domaine public), sans le son d'origine.
+const CLIPS={crise:'assets/video/archives/crise.mp4',arrestation:'assets/video/archives/arrestation.mp4'};
+M.clips={};
+async function clipAt(key,slot='c',{from=0,to=1e9,h=2.3,dist=4.4,y=1.75,dur=2,cap=''}={}){
+  let c=M.clips[key];
+  if(!c){const v=document.createElement('video');v.src=CLIPS[key];v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.crossOrigin='anonymous';v.preload='auto';
+    const t=new THREE.VideoTexture(v);t.colorSpace=THREE.SRGBColorSpace;
+    const mt=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,alphaMap:softMask,fog:false});
+    c=new THREE.Mesh(new THREE.PlaneGeometry(h*4/3,h),mt);c.userData={mat:mt,v};
+    c.userData.lab=canvasPanel(1200,90,h*4/3,(g,W,H,txt)=>{if(!txt)return;let fs=34;g.font=`600 ${fs}px ${SANS}`;while(g.measureText(txt).width>W-40&&fs>16){fs-=2;g.font=`600 ${fs}px ${SANS}`;}g.fillStyle='rgba(10,6,4,0.75)';g.fillRect(0,0,W,H);g.fillStyle='#e3a53a';g.textAlign='center';g.fillText(txt,W/2,56);});
+    c.userData.lab.position.set(0,-h/2-0.12,0.01);c.add(c.userData.lab);M.clips[key]=c;M.g.add(c);}
+  const v=c.userData.v;c.userData.lab.userData.redraw(cap?cap+' · images filmées réelles':'Images filmées réelles, 1960');
+  const a=SLOT[slot]??slot;c.position.set(Math.sin(a)*dist,y,-Math.cos(a)*dist);c.lookAt(0,y,0);c.visible=true;
+  if(v.readyState<1)await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,8000);});
+  v.ontimeupdate=()=>{if(v.currentTime<from-0.5||v.currentTime>=to)v.currentTime=from;};
+  try{v.currentTime=from;}catch(x){}v.play().catch(()=>{});
+  const o=c.userData.mat.opacity;await tween(dur,k=>c.userData.mat.opacity=lerp(o,1,k));
+}
+async function hideClip(key,dur=1.5){const c=M.clips[key];if(!c||!c.visible)return;const o=c.userData.mat.opacity;await tween(dur,k=>c.userData.mat.opacity=o*(1-k));c.visible=false;c.userData.v.pause();}
 async function hidePhoto(key,dur=1.5){const p=M.photos[key];if(!p||!p.visible)return;const o=p.userData.mat.opacity;await tween(dur,k=>p.userData.mat.opacity=o*(1-k));p.visible=false;}
-async function hideAll(dur=1.5){await Promise.all(Object.keys(M.photos).map(k=>hidePhoto(k,dur)));}
+async function hideAll(dur=1.5){await Promise.all([...Object.keys(M.photos).map(k=>hidePhoto(k,dur)),...Object.keys(M.clips).map(k=>hideClip(k,dur))]);}
 async function knowBox(e,text,voice){await narrate(e,'Narrateur · à savoir',text,voice,buf['v_'+voice]?0:readMs(text)+1200);await wait(300,e);}
 const N='Patrice Lumumba, narrateur';
 async function chapter(e,title,place){
@@ -502,11 +522,11 @@ async function scene5(e){
   ring();
   await didas(e,"Les téléphones sonnent sans arrêt. Une carte du Congo couverte d'épingles. Lumumba, chemise ouverte, fatigué, arpente la pièce. La radio donne les nouvelles.",null,"n15");
   const R=(id,t,pos)=>say(e,'La radio','Faits vérifiés · voix reconstituée',t,id,pos||new V3(2.5,1.3,-2));
-  photoAt('soldats','l',{bright:0.9});
+  photoAt('soldats','l',{bright:0.9});clipAt('crise','r',{from:2,to:17,cap:'Léopoldville, juillet 1960'});
   await R('s5_radio1',"5 juillet : mutinerie des soldats de la Force publique au camp Léopold II, contre leurs officiers belges.");
-  photoAt('leopoldville','r',{bright:0.9});
+  await hideClip('crise',1);clipAt('crise','r',{from:18,to:50,cap:'Juillet 1960 : des milliers d\'Européens quittent le Congo',dur:1});
   await R('s5_radio2',"10 juillet : la Belgique envoie ses troupes au Congo.");
-  ring();await hidePhoto('soldats');photoAt('tshombe','l',{bright:0.9});
+  ring();hideClip('crise');await hidePhoto('soldats');photoAt('leopoldville','r',{bright:0.9});photoAt('tshombe','l',{bright:0.9});
   await R('s5_radio3',"11 juillet : Moïse Tshombe proclame l'indépendance du Katanga.");
   await R('s5_radio4',"Le Conseil de sécurité des Nations unies décide d'envoyer une force au Congo.");
   await R('s5_radio5',"Août : le Sud-Kasaï fait à son tour sécession.");
@@ -525,7 +545,7 @@ async function scene6(e){
   mem(0x080c14,0x10141a,0.6,{near:5,far:24});
   play('nuit',new V3(-6,1,-4),{vol:0.35,loop:true,ref:5,fadeIn:3});
   await chapter(e,'Scène 6 · La chute','De septembre 1960 au 17 janvier 1961. Aucune violence n\'est montrée.');
-  photoAt('mobutu','c',{h:2.5,bright:0.85});
+  photoAt('mobutu','l',{h:2.5,bright:0.85});clipAt('arrestation','r',{from:23.5,to:30,cap:'Le colonel Joseph Mobutu, fin 1960'});
   await didas(e,"Une villa, la nuit. Dehors, deux cercles de soldats : des casques bleus de l'ONU, et derrière eux les soldats de Mobutu. Lumumba est assigné à résidence.",null,"n17");
   await say(e,'La radio','Faits vérifiés · voix reconstituée',"5 septembre : le président Kasa-Vubu révoque le Premier ministre Patrice Lumumba.",'s6_radio1',new V3(2,1.3,-1.5));
   await say(e,'La radio','Faits vérifiés · voix reconstituée',"14 septembre : le colonel Joseph Mobutu annonce qu'il prend le pouvoir.",'s6_radio2',new V3(2,1.3,-1.5));
@@ -675,7 +695,7 @@ renderer.setAnimationLoop(()=>{
   if(mode!=='menu')gaze(dt);
   if(mode==='cardboard'&&!renderer.xr.isPresenting)stereo.render(scene,camera);else renderer.render(scene,camera);
 });
-window.__museum={log:[],startExperience,show,fade:v=>fadeMat.opacity=v,rig,showPhoto,G};
+window.__museum={clipAt,mem,log:[],startExperience,show,fade:v=>fadeMat.opacity=v,rig,showPhoto,G};
 }
 </script>
 </body>

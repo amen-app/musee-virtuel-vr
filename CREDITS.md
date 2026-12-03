@@ -41,8 +41,13 @@ Tous les fichiers viennent de Wikimedia Commons et sont dans le domaine public o
 | nuit.mp3 | [Nature sounds ambience in a Dordogne pond](https://commons.wikimedia.org/wiki/File:Nature_sounds_ambience_in_a_Dordogne_pond.ogg) | Glaneur de sons | CC BY 3.0 |
 | aube-oiseaux.mp3 | [Royal Natal National Park dawn chorus](https://commons.wikimedia.org/wiki/File:Royal_Natal_National_Park_dawn_chorus_(W1CDR0001146_BD3).ogg) | British Library | CC BY 4.0 |
 
+## Images filmées (1960)
+Actualités Universal-International Newsreel, domaine public (dédiées au domaine public / CC0), via Wikimedia Commons et les Archives nationales américaines. Le son d'origine est retiré.
+- « Whites Flee: Newly Independent Congo in Upheaval » (11 juillet 1960) : https://commons.wikimedia.org/wiki/File:1960-07-11_Whites_Flee.ogg
+- « Lumumba Seized » (5 décembre 1960), seul le passage montrant le colonel Mobutu est utilisé : https://commons.wikimedia.org/wiki/File:1960-12-05_Lumumba_Seized.ogg
+
 ## Textes
 Les paroles marquées « Authentique » sont des extraits du discours de Patrice Lumumba du 30 juin 1960 et d'une phrase du discours du roi Baudouin du même jour. Les paroles marquées « Reconstitution » sont écrites pour le musée.
 
 ## Voix
-Voix du narrateur et des personnages : voix de synthèse gratuites (Microsoft Henri, Denise, Eloise, Gérard, Charline, Jean, Antoine, via edge-tts), pour le prototype seulement. Ce n'est pas la voix de Lumumba.
+Voix du narrateur et des personnages : voix de synthèse gratuites (Microsoft Henri pour Lumumba, Rémy pour le narrateur, Denise, Eloise, Gérard, Charline, Jean, Antoine, via edge-tts), pour le prototype seulement. Ce n'est pas la voix de Lumumba.

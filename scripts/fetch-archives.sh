@@ -13,7 +13,5 @@ get(){ # $1 nom court, $2 fichier Commons
   echo "ok $1"; sleep 2
 }
 get crise "1960-07-11 Whites Flee.ogg"
-get evenements "1960-08-04 march of events in congo crisis.ogg"
 get arrestation "1960-12-05 Lumumba Seized.ogg"
-get leopoldville "Satchmo Swings In Congo.ogg"
 rm -rf src
