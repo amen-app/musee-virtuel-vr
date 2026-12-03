@@ -656,7 +656,7 @@ addEventListener('resize',onResize);addEventListener('orientationchange',()=>set
 /* =================== Démarrage et boucle =================== */
 loadAll.then(()=>{
   buildHall();buildIntro();buildPalace();buildMemory();show('hall');fadeMat.opacity=0;
-  const miss=Object.keys(SND).filter(k=>!buf[k]).length+Object.keys(IMG).filter(k=>!tex[k]).length;
+  const miss=CORE.filter(k=>!tex[k]&&!buf[k]).length;
   $('status').textContent=miss?`Prêt (${miss} fichier(s) n'ont pas pu être chargés).`:'Prêt. Choisis un mode pour commencer.';
   ['bCard','bFlat','bXR'].forEach(id=>$(id).disabled=false);
 });
