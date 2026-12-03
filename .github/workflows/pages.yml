@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Télécharger les photos et les sons (Wikimedia Commons)
         run: bash scripts/fetch-assets.sh
+      - name: Générer la voix du narrateur (gratuite)
+        continue-on-error: true
+        run: pip install -q edge-tts && python scripts/make-voices.py
       - name: Préparer le site
         run: mkdir -p _site && cp -r index.html assets CREDITS.md _site/
       - uses: actions/configure-pages@v5
