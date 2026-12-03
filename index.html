@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#170c07">
+<title>Musée VR · Lumumba</title>
+<style>
+/* VOICE: grave, digne, recueilli : un musée de mémoire.
+   IDEA: le billet d'entrée d'un musée, posé sur la terre rouge du Congo.
+   PICTURE: l'expérience 3D elle-même, derrière le menu.
+   COLOUR and TYPE: terre rouge sombre, ocre, bleu du drapeau de 1960 ; Fraunces + Inter.
+   LAYOUT: une seule colonne calme, gros boutons. */
+:root{color-scheme:dark;--bg:#170c07;--ink:#f4ead8;--ochre:#e3a53a;--muted:#c9b79c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block}
+#menu{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:radial-gradient(120% 80% at 50% 110%,#6e2a12 0%,#2a120a 45%,var(--bg) 75%);padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));z-index:10}
+.card{max-width:560px;margin:0 auto}
+.hero{display:flex;gap:16px;align-items:center;margin:8px 0 14px}
+.hero img{width:92px;height:118px;object-fit:cover;border-radius:10px;filter:grayscale(1) contrast(1.05);box-shadow:0 0 0 2px #e3a53a55;flex:none}
+.kick{color:var(--ochre);font-size:14px;margin:0 0 4px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 20px}
+.btn{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:16px 18px;margin:0 0 12px;font:inherit;color:var(--ink);background:#2b170e;box-shadow:inset 0 0 0 1px #5a3420;cursor:pointer;min-height:64px}
+.btn b{display:block;font-size:18px}.btn span{color:var(--muted);font-size:14px}
+.btn.main{background:var(--ochre);color:#1d0f06;box-shadow:none}.btn.main span{color:#3d2410}
+.btn:disabled{opacity:.45}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}.btn[hidden]{display:none}
+.bar{height:6px;border-radius:3px;background:#3a2216;overflow:hidden;margin:4px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--ochre);transition:width .2s}
+.tips{margin:20px 0 0;padding:16px 18px;border-radius:14px;background:#1f2a44;color:#dfe6f5;font-size:15px}
+.tips h2{font-size:16px;margin:0 0 8px;color:#fff}.tips ol{margin:0;padding-left:20px}.tips li{margin:4px 0}
+.note{color:#a8957a;font-size:13px;margin-top:14px}.note a{color:#d9b98a}
+#quit{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;display:none;border:0;border-radius:22px;padding:10px 16px;font:600 14px Inter,system-ui,sans-serif;background:rgba(0,0,0,.55);color:#fff;min-height:44px}
+#rotate,#toast{position:fixed;z-index:6;display:none;color:#fff;font:600 18px Inter,system-ui,sans-serif;text-align:center}
+#rotate{inset:0;background:#120805;align-items:center;justify-content:center;padding:30px}
+#toast{left:50%;bottom:24px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="menu">
+  <div class="card">
+    <div class="hero"><img src="assets/img/lumumba-1960.jpg" alt="Patrice Lumumba à Bruxelles, janvier 1960"><div><p class="kick">Musée virtuel des Indépendances africaines</p><h1>Patrice Lumumba</h1></div></div>
+    <p class="lead">Prototype : l'introduction et le jour de l'indépendance, le 30 juin 1960. Environ 7 minutes. Tu es un témoin silencieux, au milieu des vraies photos et des vrais sons.</p>
+    <div class="bar"><i id="prog"></i></div>
+    <p id="status" class="note" aria-live="polite">Chargement des photos et des sons…</p>
+    <button class="btn main" id="bCard" disabled><b>Casque iPhone (écran partagé)</b><span>Pour ton support VR. Tourne l'iPhone à l'horizontale.</span></button>
+    <button class="btn" id="bXR" hidden disabled><b>Casque VR (Meta Quest)</b><span>Ouvre la VR immersive du casque.</span></button>
+    <button class="btn" id="bFlat" disabled><b>Sans casque (vue 360°)</b><span>Glisse le doigt ou la souris pour regarder autour de toi.</span></button>
+    <div class="tips">
+      <h2>Avant de commencer</h2>
+      <ol>
+        <li>Monte le son et coupe le mode silencieux de l'iPhone. Avec des écouteurs, le son vient de tous les côtés.</li>
+        <li>Accepte l'accès aux mouvements quand l'iPhone le demande.</li>
+        <li>Pour entrer, regarde la porte avec la photo pendant 2 secondes, ou touche l'écran.</li>
+        <li>Pour remettre la vue droit devant, touche l'écran deux fois.</li>
+      </ol>
+    </div>
+    <p class="note">Photos d'archives et sons réels : domaine public ou licences libres (<a href="CREDITS.md">crédits</a>). Les textes « Reconstitution » sont écrits pour le musée ; les extraits « Authentique » viennent du 30 juin 1960.</p>
+  </div>
+</div>
+<button id="quit">✕ Menu</button>
+<div id="rotate">Tourne ton iPhone à l'horizontale, puis place-le dans le casque.</div>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { StereoEffect } from 'three/addons/effects/StereoEffect.js';
+{
+const $=id=>document.getElementById(id);
+const V3=THREE.Vector3,lerp=THREE.MathUtils.lerp;
+
+/* ---------- Rendu ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
+document.body.prepend(renderer.domElement);
+const stereo=new StereoEffect(renderer);stereo.setEyeSeparation(0.064);stereo.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0);scene.fog=new THREE.Fog(0,10,60);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,200);camera.position.y=1.6;
+const rig=new THREE.Group();rig.add(camera);scene.add(rig);
+
+/* ---------- Chargement des photos et sons réels ---------- */
+const IMG={portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg'};
+const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3'};
+const listener=new THREE.AudioListener();camera.add(listener);const AC=listener.context;
+const tex={},buf={};let loaded=0;const total=Object.keys(IMG).length+Object.keys(SND).length;
+const tick=()=>{loaded++;$('prog').style.width=(loaded/total*100)+'%';};
+const tl=new THREE.TextureLoader();
+const loadAll=Promise.all([
+  ...Object.entries(IMG).map(([k,f])=>new Promise(res=>tl.load('assets/img/'+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tex[k]=t;tick();res();},undefined,()=>{tick();res();}))),
+  ...Object.entries(SND).map(([k,f])=>fetch('assets/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{buf[k]=b;}).catch(()=>{}).finally(tick))
+]);
+
+/* ---------- Outils ---------- */
+const matCache={};const mat=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
+const basic=(c,o={})=>new THREE.MeshBasicMaterial({color:c,...o});
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const SERIF='Fraunces, Georgia, serif',SANS='Inter, -apple-system, Helvetica, Arial, sans-serif';
+function canvasPanel(wpx,hpx,wm,draw,opts={}){
+  const c=document.createElement('canvas');c.width=wpx;c.height=hpx;const g=c.getContext('2d');
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*hpx/wpx),new THREE.MeshBasicMaterial({map:t,transparent:true,...opts}));
+  m.userData.redraw=(...a)=>{g.clearRect(0,0,wpx,hpx);draw(g,wpx,hpx,...a);t.needsUpdate=true;};m.userData.redraw();return m;
+}
+function wrap(g,text,x,y,maxW,lh,align='left'){
+  const words=String(text).split(' ');let line='';const lines=[];
+  for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;}
+  if(line)lines.push(line);g.textAlign=align;lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));return lines.length;
+}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function star(g,cx,cy,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.4:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}g.closePath();g.fill();}
+// masque à bords doux, pour que les photos semblent projetées dans l'espace
+const softMask=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,70,128,128,128);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const lin=(x0,y0,x1,y1)=>{const l=g.createLinearGradient(x0,y0,x1,y1);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=l;};
+  return new THREE.CanvasTexture(c);})();
+// une photo d'archive : plan texturé, taille selon la photo
+function photo(key,height,{soft=false,frame=false}={}){
+  const t=tex[key];const ar=t&&t.image?t.image.width/t.image.height:0.75;
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(height*ar,height),new THREE.MeshBasicMaterial({map:t||null,color:t?0xffffff:0x333333,transparent:true,opacity:1,alphaMap:soft?softMask:null,fog:false}));
+  g.add(m);g.userData.mat=m.material;g.userData.w=height*ar;
+  if(frame){const f=box(height*ar+0.16,height+0.16,0.06,mat(0x2a1a10));f.position.z=-0.04;g.add(f);}
+  return g;
+}
+function label(text,sub,w=1.4){return canvasPanel(700,150,w,(g,W,H)=>{g.fillStyle='rgba(16,9,5,0.85)';g.fillRect(0,0,W,H);g.fillStyle='#f1e4cc';g.font=`600 34px ${SANS}`;g.textAlign='left';g.fillText(text,24,56);g.fillStyle='#bba582';g.font=`26px ${SANS}`;wrap(g,sub,24,100,W-48,30);});}
+
+/* ---------- Animations ---------- */
+const tweens=[];const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function tween(dur,fn,ez=ease){return new Promise(res=>tweens.push({t:0,dur,fn,ez,res}));}
+
+/* ---------- Fondu, sous-titres, cartons, viseur ---------- */
+const fadeMat=basic(0,{side:THREE.BackSide,transparent:true,opacity:1,depthTest:false,depthWrite:false});
+const fader=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),fadeMat);fader.renderOrder=998;camera.add(fader);
+function fadeTo(v,dur){const a=fadeMat.opacity;return tween(dur,k=>fadeMat.opacity=lerp(a,v,k));}
+const sub=canvasPanel(1024,300,1.45,(g,w,h,who,tag,text)=>{
+  if(!text)return;rrect(g,6,6,w-12,h-12,26);g.fillStyle='rgba(12,7,4,0.8)';g.fill();
+  g.fillStyle='#e3a53a';g.font=`600 32px ${SANS}`;g.textAlign='left';g.fillText(who||'',36,54);
+  if(tag){g.fillStyle='#bfae95';g.font=`italic 25px ${SANS}`;g.textAlign='right';g.fillText(tag,w-36,54);}
+  g.fillStyle='#fff';g.font=(who==='Ce qui se passe'?'italic ':'')+`40px ${SANS}`;wrap(g,text,36,112,w-72,48);
+},{depthTest:false,depthWrite:false});
+sub.position.set(0,-0.5,-1.8);sub.rotation.x=0.18;sub.renderOrder=1000;sub.visible=false;camera.add(sub);
+function setSub(who,tag,text){sub.visible=!!text;sub.userData.redraw(who,tag,text);}
+const card=canvasPanel(1024,420,1.7,(g,w,h,l1,l2)=>{if(!l1)return;
+  g.fillStyle='#e3a53a';g.font=`600 80px ${SERIF}`;g.textAlign='center';g.fillText(l1,w/2,130);
+  g.fillStyle='#f4ead8';g.font=`36px ${SANS}`;wrap(g,l2||'',w/2,210,w-120,50,'center');},{depthTest:false,depthWrite:false});
+card.position.set(0,0.1,-2.4);card.renderOrder=1000;card.visible=false;camera.add(card);
+function setCard(l1,l2){card.visible=!!l1;card.userData.redraw(l1,l2);}
+const reticle=new THREE.Group();reticle.position.z=-1.2;camera.add(reticle);
+const retRing=new THREE.Mesh(new THREE.RingGeometry(0.011,0.016,24),basic(0xffffff,{transparent:true,opacity:0.8,depthTest:false}));retRing.renderOrder=1001;reticle.add(retRing);
+const retFill=new THREE.Mesh(new THREE.CircleGeometry(0.03,24),basic(0xe3a53a,{transparent:true,opacity:0.85,depthTest:false}));retFill.renderOrder=1001;retFill.scale.setScalar(0.001);reticle.add(retFill);
+
+/* ---------- Son spatial (vrais enregistrements) ---------- */
+let amb=[];
+function play(name,pos,{vol=1,loop=false,ref=3,offset=0,fadeIn=0,rate=1,lowpass=0}={}){
+  const b=buf[name];if(!b)return {set(){},stop(){}};
+  const a=pos?new THREE.PositionalAudio(listener):new THREE.Audio(listener);
+  if(pos){a.setRefDistance(ref);a.position.copy(pos);}
+  a.setBuffer(b);a.setLoop(loop);a.setPlaybackRate(rate);a.offset=offset%b.duration;
+  if(lowpass){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lowpass;a.setFilter(f);}
+  scene.add(a);
+  if(fadeIn){a.gain.gain.setValueAtTime(0,AC.currentTime);a.gain.gain.setTargetAtTime(vol,AC.currentTime,fadeIn/3);}else a.setVolume(vol);
+  a.play();
+  const h={a,set(v,tc=0.8){a.gain.gain.setTargetAtTime(v,AC.currentTime,tc);},stop(f=1){a.gain.gain.setTargetAtTime(0,AC.currentTime,f/3);setTimeout(()=>{try{a.stop()}catch(e){}scene.remove(a);},f*1000+200);}};
+  if(!loop)a.source.onended=()=>{a.isPlaying=false;scene.remove(a);};
+  if(loop)amb.push(h);
+  return h;
+}
+function stopAmb(f=1){amb.forEach(h=>h.stop(f));amb=[];}
+
+/* ---------- Déroulé ---------- */
+let epoch=0;const ck=e=>{if(e!==epoch)throw 'stop';};
+const wait=(ms,e)=>new Promise(r=>setTimeout(r,ms)).then(()=>ck(e));
+const sentences=t=>t.replace(/([.!?…])\s+/g,'$1|').split('|').filter(Boolean);
+const readMs=t=>1900+t.length*58;
+async function say(e,who,tag,text){for(const s of sentences(text)){ck(e);setSub(who,tag,s);await wait(readMs(s),e);setSub();await wait(350,e);}}
+async function didas(e,text,ms){setSub('Ce qui se passe',null,text);await wait(ms||readMs(text),e);setSub();}
+
+/* =================== Construction des lieux =================== */
+const G={hall:new THREE.Group(),intro:new THREE.Group(),palace:new THREE.Group()};
+Object.values(G).forEach(g=>{g.visible=false;scene.add(g);});
+const interactive=[];let portal,portalLabel,introPortrait,groundMat,introHemi,wall,screenKey='portrait',dust;
+const C={black:new THREE.Color(0),dawn:new THREE.Color(0xd98c5c)};
+
+function buildHall(){
+  const H=G.hall;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),mat(0x2a1c14));floor.rotation.x=-Math.PI/2;H.add(floor);
+  const rug=new THREE.Mesh(new THREE.PlaneGeometry(2.6,12),mat(0x7a2a14));rug.rotation.x=-Math.PI/2;rug.position.set(0,0.01,-2);H.add(rug);
+  const wallM=mat(0x4a2618);
+  for(const [x,z,r] of [[0,-10,0],[0,10,Math.PI],[-10,0,Math.PI/2],[10,0,-Math.PI/2]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(20,7),wallM);w.position.set(x,3.5,z);w.rotation.y=r;H.add(w);}
+  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(20,20),mat(0x1c120c));ceil.rotation.x=Math.PI/2;ceil.position.y=7;H.add(ceil);
+  H.add(new THREE.HemisphereLight(0xffe2c0,0x4a2a18,2.6));
+  const dl=new THREE.DirectionalLight(0xffd9a8,1.2);dl.position.set(2,6,4);H.add(dl);
+  // La porte du parcours : la vraie photo de Lumumba
+  const gold=mat(0xc9973b);
+  for(const x of[-1.55,1.55]){const p=box(0.28,4.5,0.4,gold);p.position.set(x,2.25,-9.8);H.add(p);}
+  const top=box(3.38,0.32,0.4,gold);top.position.set(0,4.66,-9.8);H.add(top);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(2.84,4.3),basic(0x120a06));back.position.set(0,2.2,-9.77);H.add(back);
+  const pp=photo('portrait',3.1);pp.position.set(0,2.6,-9.74);H.add(pp);
+  portal=new THREE.Mesh(new THREE.PlaneGeometry(2.84,4.3),basic(0xffffff,{transparent:true,opacity:0}));portal.position.set(0,2.2,-9.7);H.add(portal);
+  portal.userData.onSelect=()=>startExperience();interactive.push(portal);
+  portalLabel=canvasPanel(700,170,2.6,(g,w,h,replay)=>{g.fillStyle='rgba(18,10,6,0.88)';g.fillRect(0,0,w,h);g.fillStyle='#e3a53a';g.font=`600 44px ${SERIF}`;g.textAlign='center';g.fillText('Patrice Lumumba · 1925 – 1961',w/2,70);
+    g.fillStyle='#fff';g.font=`30px ${SANS}`;g.fillText(replay?'Regarde la photo 2 secondes pour rejouer':'Regarde la photo 2 secondes pour entrer',w/2,130);});
+  portalLabel.position.set(0,0.62,-9.68);H.add(portalLabel);
+  const title=canvasPanel(2000,200,11,(g,w)=>{g.fillStyle='#e3a53a';g.font=`600 96px ${SERIF}`;g.textAlign='center';g.fillText('Musée des Indépendances africaines',w/2,120);});
+  title.position.set(0,6,-9.9);H.add(title);
+  // Galerie d'archives sur les murs latéraux
+  const hang=(key,x,z,r,cap,sub)=>{const p=photo(key,2,{frame:true});p.position.set(x,2.5,z);p.rotation.y=r;H.add(p);const l=label(cap,sub,1.6);l.position.set(x+(r>0?0.03:-0.03),1.1,z);l.rotation.y=r;H.add(l);};
+  hang('l1958',-9.9,-5,Math.PI/2,'1958','Patrice Lumumba, l\'année de la fondation du MNC');
+  hang('foule',-9.9,0,Math.PI/2,'13 mars 1960','Lumumba salue ses partisans');
+  hang('gouv',9.9,-5,-Math.PI/2,'24 juin 1960','Le premier gouvernement du Congo');
+  hang('signature',9.9,0,-Math.PI/2,'30 juin 1960','Lumumba signe l\'acte d\'indépendance');
+  const soon=canvasPanel(900,260,3.2,(g,w,h)=>{g.fillStyle='#24140c';g.fillRect(0,0,w,h);g.fillStyle='#e9dcc4';g.textAlign='center';g.font=`600 46px ${SERIF}`;g.fillText('Bientôt : Kwame Nkrumah, Thomas Sankara…',w/2,110);g.fillStyle='#bfa77f';g.font=`30px ${SANS}`;g.fillText('D\'autres parcours rejoindront le musée.',w/2,180);});
+  soon.position.set(0,2.4,9.9);soon.rotation.y=Math.PI;H.add(soon);
+}
+
+function buildIntro(){
+  const I=G.intro;
+  groundMat=new THREE.MeshLambertMaterial({color:0x8e3b18,transparent:true,opacity:0});
+  const gnd=new THREE.Mesh(new THREE.CircleGeometry(30,48),groundMat);gnd.rotation.x=-Math.PI/2;I.add(gnd);
+  introHemi=new THREE.HemisphereLight(0xffd2a6,0x8a3410,0.8);I.add(introHemi);
+  introPortrait=photo('portrait',2.6,{soft:true});introPortrait.position.set(0,1.75,-4.2);introPortrait.userData.mat.opacity=0;I.add(introPortrait);
+  const pts=new Float32Array(900);for(let i=0;i<900;i+=3){pts[i]=(Math.random()-0.5)*16;pts[i+1]=Math.random()*4;pts[i+2]=-Math.random()*18+3;}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pts,3));
+  dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xd08a5a,size:0.025,transparent:true,opacity:0.5}));I.add(dust);
+}
+
+function buildPalace(){
+  const P=G.palace,W=18,L=32;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),mat(0x6e4426));floor.rotation.x=-Math.PI/2;floor.position.z=-2;P.add(floor);
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(1.6,16),mat(0x8c1f1a));carpet.rotation.x=-Math.PI/2;carpet.position.set(0,0.01,1);P.add(carpet);
+  const wallM=mat(0xe6dcc6);
+  for(const sx of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(L,9),wallM);w.position.set(sx*W/2,4.5,-2);w.rotation.y=-sx*Math.PI/2;P.add(w);}
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(W,9),wallM);back.position.set(0,4.5,-18);P.add(back);
+  const rear=new THREE.Mesh(new THREE.PlaneGeometry(W,9),wallM);rear.position.set(0,4.5,14);rear.rotation.y=Math.PI;P.add(rear);
+  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,L),mat(0x8a6a4a));ceil.rotation.x=Math.PI/2;ceil.position.set(0,9,-2);P.add(ceil);
+  const winM=basic(0xfff3d2);
+  for(const sx of[-1,1])for(let z=-12;z<=10;z+=4.4){const wd=new THREE.Mesh(new THREE.PlaneGeometry(1.8,5),winM);wd.position.set(sx*(W/2-0.02),4.2,z);wd.rotation.y=-sx*Math.PI/2;P.add(wd);
+    const col=box(0.5,9,0.5,mat(0xd5c7a8));col.position.set(sx*(W/2-0.3),4.5,z+2.2);P.add(col);}
+  for(const z of[-10,-3,4]){const ch=new THREE.Mesh(new THREE.SphereGeometry(0.45,16,12),basic(0xfff0c0));ch.position.set(0,7.6,z);P.add(ch);}
+  P.add(new THREE.HemisphereLight(0xfff3e0,0x6a4a30,2.0));
+  const sun=new THREE.DirectionalLight(0xfff0d0,1.4);sun.position.set(-6,8,3);P.add(sun);
+  const plat=box(14,0.8,6.5,mat(0x5a3520));plat.position.set(0,0.4,-12.5);P.add(plat);
+  const drape=box(14,0.5,0.05,mat(0x1c3f8a));drape.position.set(0,0.55,-9.24);P.add(drape);
+  const lect=box(0.8,0.98,0.45,mat(0x4a2a18));lect.position.set(0,1.29,-10.3);P.add(lect);
+  for(const x of[-0.2,0,0.2]){const mic=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.4,8),mat(0x222222));mic.position.set(x,1.98,-10.15);mic.rotation.x=0.4;P.add(mic);}
+  const flagCongo=canvasPanel(600,400,2.4,(g,w,h)=>{g.fillStyle='#1452b0';g.fillRect(0,0,w,h);g.fillStyle='#f7d116';star(g,w/2,h/2,120);for(let i=0;i<6;i++)star(g,60,40+i*64,24);});
+  flagCongo.position.set(-6.2,6.4,-17.9);P.add(flagCongo);
+  const flagBe=canvasPanel(600,400,2.4,(g,w,h)=>{['#111','#f7d116','#e1251b'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*w/3,0,w/3+1,h);});});
+  flagBe.position.set(6.2,6.4,-17.9);P.add(flagBe);
+  // L'écran d'archives au fond de la salle : les vraies photos du 30 juin
+  wall=new THREE.Group();wall.position.set(0,4.6,-17.8);P.add(wall);
+  const fr=box(10.4,6.2,0.1,mat(0x2a1a10));fr.position.z=-0.06;wall.add(fr);
+  wall.userData.photos={};
+  for(const k of['portrait','kasa','signature','gouv']){const p=photo(k,5.8);p.userData.mat.opacity=0;p.visible=false;wall.add(p);wall.userData.photos[k]=p;}
+  // rangées de chaises vides, sans personnages
+  const m4=new THREE.Matrix4();const seats=[];
+  for(const z of[-5,-3.6,-2.2,-0.8,0.6,2,3.4])for(const ax of[1.3,2.3,3.3,4.3,5.3,6.3])for(const sx of[-1,1])seats.push([sx*ax,z]);
+  const sI=new THREE.InstancedMesh(new THREE.BoxGeometry(0.5,0.45,0.5),mat(0x4b2f1d),seats.length),bI=new THREE.InstancedMesh(new THREE.BoxGeometry(0.5,0.7,0.06),mat(0x4b2f1d),seats.length);
+  seats.forEach(([x,z],i)=>{m4.makeTranslation(x,0.225,z);sI.setMatrixAt(i,m4);m4.makeTranslation(x,0.7,z+0.24);bI.setMatrixAt(i,m4);});P.add(sI,bI);
+}
+async function showPhoto(key,dur=1.5){
+  const ph=wall.userData.photos;const next=ph[key],prev=ph[screenKey];
+  if(prev===next&&next.visible)return;
+  next.visible=true;next.scale.setScalar(1);next.position.z=0.01;tween(45,k=>next.scale.setScalar(1+k*0.06),t=>t);
+  await tween(dur,k=>{next.userData.mat.opacity=k;if(prev&&prev!==next)prev.userData.mat.opacity=1-k;});
+  if(prev&&prev!==next)prev.visible=false;screenKey=key;
+}
+
+function show(name){
+  Object.entries(G).forEach(([k,g])=>g.visible=k===name);
+  if(name==='hall'){scene.background.set(0x140c08);scene.fog.color.set(0x140c08);scene.fog.near=14;scene.fog.far=40;rig.position.set(0,0,-1.5);}
+  if(name==='intro'){scene.background.set(0);scene.fog.color.set(0);scene.fog.near=3;scene.fog.far=17;rig.position.set(0,0,0);}
+  if(name==='palace'){scene.background.set(0xfff3d2);scene.fog.color.set(0xfff3d2);scene.fog.near=30;scene.fog.far=80;rig.position.set(0,0,8.5);}
+  rig.rotation.y=0;
+}
+
+/* =================== Le parcours =================== */
+const REC='Reconstitution',AUTH='Authentique · 30 juin 1960';
+const introLines=[
+  "Je m'appelle Patrice Émery Lumumba. Chez moi, au village, on m'appelait Élias Okit'Asombo. Je suis né le 2 juillet 1925 à Onalua, dans le Kasaï, au cœur de ce que les Belges appelaient le Congo belge.",
+  "Vous êtes sur le point de suivre l'histoire de ma vie. Celle d'un homme qui a rêvé d'un Congo libre, uni et digne. Une vie courte : trente-cinq ans. Vous ne pourrez pas me parler. Vous ne pourrez rien changer. Mais vous serez là, à côté de moi, à chaque moment qui compte.",
+  "Regardez, écoutez. Et marchez avec moi."
+];
+const speech=[
+  ["Congolais et Congolaises,",0],
+  ["Nul Congolais digne de ce nom ne pourra jamais oublier cependant que c'est par la lutte qu'elle a été conquise.",1],
+  ["Nous avons connu le travail harassant, exigé en échange de salaires qui ne nous permettaient ni de manger à notre faim, ni de nous vêtir ou de nous loger décemment, ni d'élever nos enfants comme des êtres chers.",0],
+  ["Nous avons connu les ironies, les insultes, les coups que nous devions subir matin, midi et soir, parce que nous étions nègres.",2],
+  ["Et nous allons faire du Congo le centre de rayonnement de l'Afrique tout entière.",1],
+  ["Vive l'indépendance et l'unité africaine ! Vive le Congo indépendant et souverain !",3]
+];
+
+async function intro(e){
+  show('intro');groundMat.opacity=0;introHemi.intensity=0.8;introPortrait.userData.mat.opacity=0;introPortrait.scale.setScalar(1);
+  play('riviere',new V3(-7,0.3,-5),{vol:0.55,loop:true,ref:4,fadeIn:4});
+  play('aube',new V3(5,4,-8),{vol:0.5,loop:true,ref:6,fadeIn:6});
+  await fadeTo(0,2.5);ck(e);
+  tween(8,k=>groundMat.opacity=k);
+  await wait(5000,e);
+  // Lumumba apparaît : sa vraie photo, comme une projection dans la brume
+  tween(4,k=>introPortrait.userData.mat.opacity=k*0.95);
+  tween(60,k=>introPortrait.scale.setScalar(1+k*0.08),t=>t);
+  await wait(3500,e);
+  for(const l of introLines){await say(e,'Patrice Lumumba, narrateur',REC,l);await wait(600,e);}
+  await wait(1000,e);
+  tween(5,k=>introPortrait.userData.mat.opacity=0.95*(1-k));
+  await tween(9,k=>{scene.background.lerpColors(C.black,C.dawn,k);scene.fog.color.copy(scene.background);introHemi.intensity=0.8+k*1.6;scene.fog.far=17+k*25;});ck(e);
+  await fadeTo(1,2.5);ck(e);stopAmb(2);
+  setCard('Prototype',"Dans le parcours complet, trois scènes viennent ici : l'enfance au Kasaï, Stanleyville, puis le MNC et Accra.");
+  await wait(6000,e);setCard();
+  await say(e,'Patrice Lumumba, narrateur',REC,"En janvier 1960, les Belges ont dû me libérer pour que je vienne négocier à Bruxelles. L'indépendance a été fixée au 30 juin. Venez. Ce jour-là, je vais parler.");
+}
+
+async function palace(e){
+  show('palace');
+  for(const p of Object.values(wall.userData.photos)){p.visible=false;p.userData.mat.opacity=0;}screenKey=null;
+  // la foule dehors, derrière les fenêtres, et le murmure dans la salle
+  const outL=play('foule',new V3(-11,3,-4),{vol:0.45,loop:true,ref:5,fadeIn:3});
+  const outR=play('foule',new V3(11,3,3),{vol:0.45,loop:true,ref:5,fadeIn:3,offset:20});
+  const room=play('foule',new V3(0,1.5,-1),{vol:0.35,loop:true,ref:4,fadeIn:3,offset:40,lowpass:900});
+  setCard('30 juin 1960',"Palais de la Nation, Léopoldville. Le jour de l'indépendance du Congo.");
+  await fadeTo(0,2.5);ck(e);await wait(4500,e);setCard();
+  await showPhoto('gouv');ck(e);
+  await didas(e,"Tu es au fond de la salle, parmi les invités. Le roi Baudouin parle en premier.");
+  room.set(0.12);
+  await say(e,'Le roi Baudouin','Authentique · traduit',"L'indépendance du Congo constitue l'aboutissement de l'œuvre conçue par le génie du roi Léopold II.");
+  outL.set(0.9);outR.set(0.9);
+  await didas(e,"Dehors, la foule qui écoute par haut-parleurs gronde.");
+  play('appl',new V3(5,1.2,-3),{vol:0.45,ref:4});
+  await wait(3500,e);outL.set(0.45);outR.set(0.45);room.set(0.3);
+  await showPhoto('kasa');ck(e);
+  await didas(e,"Le président Joseph Kasa-Vubu prononce un discours bref et mesuré.",6500);
+  play('appl',new V3(-3,1.2,0),{vol:0.6,ref:4,offset:2});
+  await wait(4500,e);
+  await didas(e,"Lumumba n'était pas prévu au programme. Il se lève et prend la parole. Tu avances jusqu'au premier rang.");
+  tween(6,k=>rig.position.z=lerp(8.5,-6,k));
+  showPhoto('portrait',3);
+  room.set(0.04);outL.set(0.15);outR.set(0.15);
+  await wait(6500,e);
+  for(const [txt,r] of speech){
+    await say(e,'Patrice Lumumba',AUTH,txt);
+    if(r===1){play('appl',new V3(-4,1.2,-2),{vol:0.7,ref:4,offset:Math.random()*6});outL.set(0.7);outR.set(0.7);await wait(4000,e);outL.set(0.2);outR.set(0.2);}
+    if(r===2){play('appl',new V3(-4,1.2,-2),{vol:0.9,ref:4});play('hurray',new V3(-6,1.5,1),{vol:0.6,ref:4});outL.set(1);outR.set(1);
+      await didas(e,"Les députés congolais applaudissent. Le roi reste figé, le visage fermé.");outL.set(0.25);outR.set(0.25);}
+    if(r===3){
+      [[-5,1.4,-5],[5,1.4,-5],[-5,1.4,3],[5,1.4,3]].forEach((q,i)=>play('applConcert',new V3(...q),{vol:1,ref:5,offset:i*7}));
+      play('hurray',new V3(0,1.6,-3),{vol:0.9,ref:4});play('hurray',new V3(-6,1.6,4),{vol:0.7,ref:4,offset:3});
+      outL.set(1.6);outR.set(1.6);room.set(0.9);
+      await didas(e,"La salle explose. Dehors, la foule exulte.",9000);
+    }
+    await wait(400,e);
+  }
+  stopAmb(4);await wait(3500,e);
+  await showPhoto('signature',2.5);ck(e);
+  await say(e,'Patrice Lumumba, narrateur',REC,"Ce jour-là, j'ai dit tout haut ce que mon peuple pensait tout bas. Le soir même, j'ai tendu la main au roi et porté un toast avec lui. Mais en Belgique et ailleurs, certains ne me l'ont jamais pardonné. L'indépendance avait cinq jours quand tout a commencé à vaciller.");
+  await wait(1500,e);
+  await fadeTo(1,2.5);ck(e);
+}
+
+let played=false;
+async function startExperience(){
+  const e=++epoch;setCard();setSub();
+  try{
+    await fadeTo(1,1.2);ck(e);
+    await intro(e);await palace(e);
+    setCard('Fin du prototype',"Merci d'avoir marché avec Lumumba. Prochaine étape : les autres scènes du parcours.");
+    await wait(5000,e);setCard();
+    played=true;portalLabel.userData.redraw(true);show('hall');await fadeTo(0,2);
+  }catch(x){if(x!=='stop')console.error(x);}
+}
+
+/* =================== Regard, toucher, gyroscope =================== */
+let mode='menu',yaw=0,pitch=0;
+const ori={has:false,a:0,b:0,g:0};let yawOffset=null;
+const zee=new V3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),qOff=new THREE.Quaternion(),tmpE=new THREE.Euler(),UP=new V3(0,1,0);
+const D=THREE.MathUtils.degToRad;
+function onOri(ev){if(ev.alpha==null)return;ori.has=true;ori.a=ev.alpha;ori.b=ev.beta;ori.g=ev.gamma;}
+const scrAngle=()=>D((screen.orientation&&screen.orientation.angle)||window.orientation||0);
+function applyOri(){
+  eul.set(D(ori.b),D(ori.a),-D(ori.g),'YXZ');
+  camera.quaternion.setFromEuler(eul);camera.quaternion.multiply(q1);camera.quaternion.multiply(q0.setFromAxisAngle(zee,-scrAngle()));
+  if(yawOffset===null){tmpE.setFromQuaternion(camera.quaternion,'YXZ');yawOffset=-tmpE.y;}
+  qOff.setFromAxisAngle(UP,yawOffset+yaw);camera.quaternion.premultiply(qOff);
+}
+function recenter(){yawOffset=null;yaw=0;pitch=0;toast('Vue recentrée');}
+const ray=new THREE.Raycaster(),wp=new V3(),wd=new V3();let gazeObj=null,dwell=0;
+const visibleInteractive=()=>interactive.filter(o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent;}return true;});
+function gaze(dt){
+  camera.getWorldPosition(wp);camera.getWorldDirection(wd);ray.set(wp,wd);
+  const hit=ray.intersectObjects(visibleInteractive(),false)[0];const o=hit&&fadeMat.opacity<0.5?hit.object:null;
+  if(o!==gazeObj){gazeObj=o;dwell=0;}
+  if(o){dwell+=dt;if(dwell>2){dwell=-99;o.userData.onSelect();}}
+  retFill.scale.setScalar(o?Math.max(0.001,Math.min(1,dwell/2)):0.001);retRing.material.color.set(o?0xe3a53a:0xffffff);
+}
+function selectAt(nx,ny){
+  if(mode==='flat'&&nx!=null)ray.setFromCamera({x:nx,y:ny},camera);else{camera.getWorldPosition(wp);camera.getWorldDirection(wd);ray.set(wp,wd);}
+  const hit=ray.intersectObjects(visibleInteractive(),false)[0];if(hit&&fadeMat.opacity<0.5)hit.object.userData.onSelect();
+}
+let down=null,lastTap=0;
+renderer.domElement.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,px:ev.clientX,py:ev.clientY,moved:false};});
+addEventListener('pointermove',ev=>{if(!down||mode==='menu')return;const dx=ev.clientX-down.px,dy=ev.clientY-down.py;down.px=ev.clientX;down.py=ev.clientY;
+  if(Math.abs(ev.clientX-down.x)+Math.abs(ev.clientY-down.y)>6)down.moved=true;
+  if(down.moved){const sp=0.0045;yaw+=dx*sp;pitch=Math.max(-1.4,Math.min(1.4,pitch+dy*sp));}});
+addEventListener('pointerup',ev=>{if(!down)return;const d=down;down=null;if(d.moved||mode==='menu')return;
+  const now=performance.now();if(mode==='cardboard'&&now-lastTap<350){recenter();lastTap=0;return;}lastTap=now;
+  selectAt((ev.clientX/innerWidth)*2-1,-(ev.clientY/innerHeight)*2+1);});
+let toastT;function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',ms);}
+
+/* =================== Modes =================== */
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}AC.resume();}
+function enter(m){
+  mode=m;$('menu').style.display='none';$('quit').style.display='block';
+  camera.fov=m==='cardboard'?85:75;camera.updateProjectionMatrix();
+  yaw=0;pitch=0;yawOffset=null;epoch++;setCard();setSub();stopAmb(0.3);
+  show('hall');fadeMat.opacity=1;fadeTo(0,1.5);onResize();
+}
+$('bCard').onclick=async()=>{
+  let perm='granted';
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')perm=await DeviceOrientationEvent.requestPermission();}catch(err){perm='denied';}
+  unlockAudio();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
+  if(perm==='granted')addEventListener('deviceorientation',onOri);
+  enter('cardboard');
+  setTimeout(()=>{if(!ori.has)toast("Le gyroscope n'est pas disponible. Glisse le doigt pour regarder autour.",6000);},1500);
+};
+$('bFlat').onclick=()=>{unlockAudio();enter('flat');toast('Glisse pour regarder. Touche la photo de la porte pour entrer.',4500);};
+$('bXR').onclick=async()=>{unlockAudio();
+  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});await renderer.xr.setSession(s);enter('xr');s.addEventListener('end',()=>backToMenu());}
+  catch(err){toast("Impossible d'ouvrir la VR : "+err.message,5000);}};
+for(const i of[0,1]){const c=renderer.xr.getController(i);c.addEventListener('select',()=>selectAt());rig.add(c);}
+if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('bXR').hidden=false;}).catch(()=>{});
+function backToMenu(){
+  epoch++;stopAmb(0.3);setSub();setCard();tweens.length=0;
+  if(renderer.xr.isPresenting){const s=renderer.xr.getSession();s&&s.end();}
+  camera.position.set(0,1.6,0);mode='menu';$('menu').style.display='block';$('quit').style.display='none';$('rotate').style.display='none';
+  show('hall');fadeMat.opacity=0;onResize();
+}
+$('quit').onclick=backToMenu;
+function onResize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);stereo.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  $('rotate').style.display=(mode==='cardboard'&&h>w)?'flex':'none';}
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>setTimeout(onResize,300));
+
+/* =================== Démarrage et boucle =================== */
+loadAll.then(()=>{
+  buildHall();buildIntro();buildPalace();show('hall');fadeMat.opacity=0;
+  const miss=Object.keys(SND).filter(k=>!buf[k]).length+Object.keys(IMG).filter(k=>!tex[k]).length;
+  $('status').textContent=miss?`Prêt (${miss} fichier(s) n'ont pas pu être chargés).`:'Prêt. Choisis un mode pour commencer.';
+  ['bCard','bFlat','bXR'].forEach(id=>$(id).disabled=false);
+});
+const clock=new THREE.Clock();const lookE=new THREE.Euler(0,0,0,'YXZ');
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),0.1),t=clock.elapsedTime;
+  if(!renderer.xr.isPresenting){if(mode==='cardboard'&&ori.has)applyOri();else{lookE.set(pitch,yaw,0);camera.quaternion.setFromEuler(lookE);}}
+  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];tw.t+=dt;const k=Math.min(1,tw.t/tw.dur);tw.fn(tw.ez(k));if(k>=1){tweens.splice(i,1);tw.res();}}
+  if(dust&&G.intro.visible)dust.rotation.y+=dt*0.01;
+  if(mode!=='menu')gaze(dt);
+  if(mode==='cardboard'&&!renderer.xr.isPresenting)stereo.render(scene,camera);else renderer.render(scene,camera);
+});
+window.__museum={startExperience,show,fade:v=>fadeMat.opacity=v,rig,showPhoto,G};
+}
+</script>
+</body>
+</html>
