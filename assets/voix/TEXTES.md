@@ -46,3 +46,26 @@ La colonne « voix » indique la voix gratuite utilisée pour le prototype.
 | e_lettre6.mp3 | fr-FR-HenriNeural | Vive le Congo ! Vive l'Afrique ! |
 | e_narr.mp3 | fr-FR-HenriNeural | De moi, ils n'ont presque rien laissé. Une seule dent, gardée en Belgique pendant soixante ans. Elle a été rendue à ma famille, et le 30 juin 2022, jour anniversaire de l'indépendance, elle a été inhumée à Kinshasa. Mais ce qu'ils voulaient faire disparaître, mes idées, vous les emportez maintenant avec vous. Merci d'avoir marché avec moi. |
 | baudouin.mp3 | fr-BE-GerardNeural | L'indépendance du Congo constitue l'aboutissement de l'œuvre conçue par le génie du roi Léopold II. |
+| n01.mp3 | fr-FR-RemyMultilingualNeural | Tu es au fond de la salle, parmi les invités. Le roi Baudouin parle en premier. |
+| n02.mp3 | fr-FR-RemyMultilingualNeural | Dehors, la foule qui écoute par haut-parleurs gronde. |
+| n03.mp3 | fr-FR-RemyMultilingualNeural | Le président Joseph Kasa-Vubu prononce un discours bref et mesuré. |
+| n04.mp3 | fr-FR-RemyMultilingualNeural | Lumumba n'était pas prévu au programme. Il se lève et prend la parole. Tu avances jusqu'au premier rang. |
+| n05.mp3 | fr-FR-RemyMultilingualNeural | Les députés congolais applaudissent. Le roi reste figé, le visage fermé. |
+| n06.mp3 | fr-FR-RemyMultilingualNeural | La salle explose. Dehors, la foule exulte. |
+| n07.mp3 | fr-FR-RemyMultilingualNeural | Un village au lever du jour. Fumée des feux, poules, chèvres. La mère appelle un garçon maigre et vif. |
+| n08.mp3 | fr-FR-RemyMultilingualNeural | Une classe de mission. Un missionnaire fait réciter la leçon en français. Le petit Élias pose une question de trop. |
+| n09.mp3 | fr-FR-RemyMultilingualNeural | Lumumba fréquente une école protestante, puis une école de mission catholique. Il parlera le tetela, le français, le lingala, le swahili et le tshiluba. |
+| n10.mp3 | fr-FR-RemyMultilingualNeural | Stanleyville, aujourd'hui Kisangani. Au bureau de poste, les tampons claquent et la machine à écrire cliquette. Lumumba trie le courrier, vite et proprement. |
+| n11.mp3 | fr-FR-RemyMultilingualNeural | Le soir, à la lampe à pétrole, il écrit des articles et des poèmes pour des journaux congolais. Puis, au cercle des « évolués », il prend la parole. |
+| n12.mp3 | fr-FR-RemyMultilingualNeural | En 1956, après un voyage en Belgique, il est arrêté pour détournement de fonds à la poste et condamné à douze mois de prison. |
+| n13.mp3 | fr-FR-RemyMultilingualNeural | Léopoldville, octobre 1958. Une salle enfumée. Autour d'une table, des hommes signent la charte du Mouvement national congolais : Lumumba, Cyrille Adoula, Joseph Iléo et d'autres. |
+| n14.mp3 | fr-FR-RemyMultilingualNeural | Accra, décembre 1958. La Conférence des peuples africains, organisée par Kwame Nkrumah. Des drapeaux de toute l'Afrique. Au pupitre, Lumumba mène la délégation congolaise. |
+| n15.mp3 | fr-FR-RemyMultilingualNeural | Les téléphones sonnent sans arrêt. Une carte du Congo couverte d'épingles. Lumumba, chemise ouverte, fatigué, arpente la pièce. La radio donne les nouvelles. |
+| n16.mp3 | fr-FR-RemyMultilingualNeural | L'ONU déploie une force mais refuse d'aider Lumumba à reprendre le Katanga. Il demande alors une aide à l'Union soviétique, ce qui inquiète les États-Unis et la Belgique. En août 1960, l'armée qu'il envoie contre le Sud-Kasaï commet des massacres de civils. |
+| n17.mp3 | fr-FR-RemyMultilingualNeural | Une villa, la nuit. Dehors, deux cercles de soldats : des casques bleus de l'ONU, et derrière eux les soldats de Mobutu. Lumumba est assigné à résidence. |
+| n18.mp3 | fr-FR-RemyMultilingualNeural | Du 27 novembre au 1er décembre 1960. Une nuit de pluie. Un convoi de voitures sans phares. Lumumba et sa femme Pauline veulent rejoindre Stanleyville. Au bord de la rivière Sankuru, des soldats surgissent. |
+| n19.mp3 | fr-FR-RemyMultilingualNeural | Image d'actualités du 5 décembre 1960 : Lumumba, arrêté, est conduit vers le camp militaire de Thysville. |
+| n20.mp3 | fr-FR-RemyMultilingualNeural | Le camp Hardy, à Thysville. Une cellule nue, une petite fenêtre en hauteur. Lumumba, amaigri, est détenu avec Maurice Mpolo et Joseph Okito. Il écrit sur une feuille posée sur ses genoux. |
+| n21.mp3 | fr-FR-RemyMultilingualNeural | 17 janvier 1961. Tu es assis au fond d'un avion. Les trois prisonniers sont là, les mains liées. L'avion se pose à Élisabethville, au Katanga. Les prisonniers sont emmenés. Tu restes seul. |
+| n22.mp3 | fr-FR-RemyMultilingualNeural | En 2001, une commission d'enquête parlementaire belge a conclu à la « responsabilité morale » de la Belgique, qui a présenté ses excuses en 2002. |
+| n23.mp3 | fr-FR-RemyMultilingualNeural | La cellule est vide. Une feuille de papier est posée sur le sol, éclairée par un rayon de lumière. Les mots s'écrivent lentement pendant que sa voix les lit. |

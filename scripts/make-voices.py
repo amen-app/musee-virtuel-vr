@@ -12,6 +12,10 @@ async def main():
             print("garde", name); continue
         rate = "-12%" if name.startswith(("discours", "e_lettre")) else "-8%"
         pitch = "-6Hz" if voice == VOICE else "+0Hz"
-        await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(out)
+        try:
+            await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(out)
+        except Exception as ex:  # voix indisponible : voix de secours
+            print("secours", name, ex)
+            await edge_tts.Communicate(text, "fr-CH-FabriceNeural", rate=rate, pitch=pitch).save(out)
         print("ok", name, os.path.getsize(out))
 asyncio.run(main())
