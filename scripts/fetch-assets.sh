@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p assets/img assets/snd
 UA="musee-virtuel-vr/1.0 (prototype educatif; github.com/amen-app/musee-virtuel-vr)"
-get(){ curl -fsSL --retry 3 -A "$UA" -o "$1" "$2"; echo "ok $1"; }
+get(){ if [ -s "$1" ]; then echo "garde $1"; return; fi; curl -fsSL --retry 6 --retry-all-errors --retry-delay 8 -A "$UA" -o "$1" "$2"; echo "ok $1"; sleep 2; }
 C=https://upload.wikimedia.org/wikipedia/commons
 get assets/img/lumumba-1960.jpg   "$C/thumb/a/ae/Anefo_910-9740_De_Congolese.jpg/1280px-Anefo_910-9740_De_Congolese.jpg"
 get assets/img/signature-30-juin-1960.jpg "$C/5/5e/Patrice_Lumumba_signs_the_document_granting_independence_to_the_Congo_next_to_Belgian_Prime_Minister_Gaston_Eyskens.jpg"
