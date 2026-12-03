@@ -90,11 +90,13 @@ const rig=new THREE.Group();rig.add(camera);scene.add(rig);
 const IMG={portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg'};
 const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3'};
 const listener=new THREE.AudioListener();camera.add(listener);const AC=listener.context;
+const VOIX=['intro1','intro2','intro3','pont','discours1','discours2','discours3','discours4','discours5','discours6','transition'];
 const tex={},buf={};let loaded=0;const total=Object.keys(IMG).length+Object.keys(SND).length;
 const tick=()=>{loaded++;$('prog').style.width=(loaded/total*100)+'%';};
 const tl=new THREE.TextureLoader();
 const loadAll=Promise.all([
   ...Object.entries(IMG).map(([k,f])=>new Promise(res=>tl.load('assets/img/'+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tex[k]=t;tick();res();},undefined,()=>{tick();res();}))),
+  ...VOIX.map(k=>fetch('assets/voix/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{buf['v_'+k]=b;}).catch(()=>{})),
   ...Object.entries(SND).map(([k,f])=>fetch('assets/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{buf[k]=b;}).catch(()=>{}).finally(tick))
 ]);
 
@@ -179,7 +181,14 @@ let epoch=0;const ck=e=>{if(e!==epoch)throw 'stop';};
 const wait=(ms,e)=>new Promise(r=>setTimeout(r,ms)).then(()=>ck(e));
 const sentences=t=>t.replace(/([.!?…])\s+/g,'$1|').split('|').filter(Boolean);
 const readMs=t=>1900+t.length*58;
-async function say(e,who,tag,text){for(const s of sentences(text)){ck(e);setSub(who,tag,s);await wait(readMs(s),e);setSub();await wait(350,e);}}
+async function say(e,who,tag,text,voice,pos){
+  const b=voice&&buf['v_'+voice];
+  if(!b){for(const s of sentences(text)){ck(e);setSub(who,tag,s);await wait(readMs(s),e);setSub();await wait(350,e);}return;}
+  // vraie voix enregistrée : sous-titres répartis selon la longueur des phrases
+  const h=play('v_'+voice,pos||null,{vol:1,ref:5});const ss=sentences(text),tot=ss.reduce((a,s)=>a+s.length,0);
+  try{for(const s of ss){ck(e);setSub(who,tag,s);await wait(b.duration*1000*s.length/tot,e);}}catch(x){h.stop(0.3);throw x;}
+  setSub();await wait(500,e);
+}
 async function didas(e,text,ms){setSub('Ce qui se passe',null,text);await wait(ms||readMs(text),e);setSub();}
 
 /* =================== Construction des lieux =================== */
@@ -308,14 +317,14 @@ async function intro(e){
   tween(4,k=>introPortrait.userData.mat.opacity=k*0.95);
   tween(60,k=>introPortrait.scale.setScalar(1+k*0.08),t=>t);
   await wait(3500,e);
-  for(const l of introLines){await say(e,'Patrice Lumumba, narrateur',REC,l);await wait(600,e);}
+  for(let i=0;i<introLines.length;i++){await say(e,'Patrice Lumumba, narrateur',REC,introLines[i],'intro'+(i+1));await wait(600,e);}
   await wait(1000,e);
   tween(5,k=>introPortrait.userData.mat.opacity=0.95*(1-k));
   await tween(9,k=>{scene.background.lerpColors(C.black,C.dawn,k);scene.fog.color.copy(scene.background);introHemi.intensity=0.8+k*1.6;scene.fog.far=17+k*25;});ck(e);
   await fadeTo(1,2.5);ck(e);stopAmb(2);
   setCard('Prototype',"Dans le parcours complet, trois scènes viennent ici : l'enfance au Kasaï, Stanleyville, puis le MNC et Accra.");
   await wait(6000,e);setCard();
-  await say(e,'Patrice Lumumba, narrateur',REC,"En janvier 1960, les Belges ont dû me libérer pour que je vienne négocier à Bruxelles. L'indépendance a été fixée au 30 juin. Venez. Ce jour-là, je vais parler.");
+  await say(e,'Patrice Lumumba, narrateur',REC,"En janvier 1960, les Belges ont dû me libérer pour que je vienne négocier à Bruxelles. L'indépendance a été fixée au 30 juin. Venez. Ce jour-là, je vais parler.",'pont');
 }
 
 async function palace(e){
@@ -344,8 +353,8 @@ async function palace(e){
   showPhoto('portrait',3);
   room.set(0.04);outL.set(0.15);outR.set(0.15);
   await wait(6500,e);
-  for(const [txt,r] of speech){
-    await say(e,'Patrice Lumumba',AUTH,txt);
+  for(const [i,[txt,r]] of speech.entries()){
+    await say(e,'Patrice Lumumba',AUTH,txt,'discours'+(i+1),new V3(0,2.2,-10.3));
     if(r===1){play('appl',new V3(-4,1.2,-2),{vol:0.7,ref:4,offset:Math.random()*6});outL.set(0.7);outR.set(0.7);await wait(4000,e);outL.set(0.2);outR.set(0.2);}
     if(r===2){play('appl',new V3(-4,1.2,-2),{vol:0.9,ref:4});play('hurray',new V3(-6,1.5,1),{vol:0.6,ref:4});outL.set(1);outR.set(1);
       await didas(e,"Les députés congolais applaudissent. Le roi reste figé, le visage fermé.");outL.set(0.25);outR.set(0.25);}
@@ -359,7 +368,7 @@ async function palace(e){
   }
   stopAmb(4);await wait(3500,e);
   await showPhoto('signature',2.5);ck(e);
-  await say(e,'Patrice Lumumba, narrateur',REC,"Ce jour-là, j'ai dit tout haut ce que mon peuple pensait tout bas. Le soir même, j'ai tendu la main au roi et porté un toast avec lui. Mais en Belgique et ailleurs, certains ne me l'ont jamais pardonné. L'indépendance avait cinq jours quand tout a commencé à vaciller.");
+  await say(e,'Patrice Lumumba, narrateur',REC,"Ce jour-là, j'ai dit tout haut ce que mon peuple pensait tout bas. Le soir même, j'ai tendu la main au roi et porté un toast avec lui. Mais en Belgique et ailleurs, certains ne me l'ont jamais pardonné. L'indépendance avait cinq jours quand tout a commencé à vaciller.",'transition');
   await wait(1500,e);
   await fadeTo(1,2.5);ck(e);
 }
