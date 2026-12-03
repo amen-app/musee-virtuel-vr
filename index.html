@@ -31,6 +31,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,8vw,4
 .bar{height:6px;border-radius:3px;background:#3a2216;overflow:hidden;margin:4px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--ochre);transition:width .2s}
 .tips{margin:20px 0 0;padding:16px 18px;border-radius:14px;background:#1f2a44;color:#dfe6f5;font-size:15px}
 .tips h2{font-size:16px;margin:0 0 8px;color:#fff}.tips ol{margin:0;padding-left:20px}.tips li{margin:4px 0}
+.chap{display:block;margin:4px 0 0;color:var(--muted);font-size:15px}.chap select{display:block;width:100%;margin-top:6px;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#2b170e;border:1px solid #5a3420;border-radius:12px;padding:0 12px}
 .note{color:#a8957a;font-size:13px;margin-top:14px}.note a{color:#d9b98a}
 #quit{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;display:none;border:0;border-radius:22px;padding:10px 16px;font:600 14px Inter,system-ui,sans-serif;background:rgba(0,0,0,.55);color:#fff;min-height:44px}
 #rotate,#toast{position:fixed;z-index:6;display:none;color:#fff;font:600 18px Inter,system-ui,sans-serif;text-align:center}
@@ -45,12 +46,18 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,8vw,4
 <div id="menu">
   <div class="card">
     <div class="hero"><img src="assets/img/lumumba-1960.jpg" alt="Patrice Lumumba à Bruxelles, janvier 1960"><div><p class="kick">Musée virtuel des Indépendances africaines</p><h1>Patrice Lumumba</h1></div></div>
-    <p class="lead">Prototype : l'introduction et le jour de l'indépendance, le 30 juin 1960. Environ 7 minutes. Tu es un témoin silencieux, au milieu des vraies photos et des vrais sons.</p>
+    <p class="lead">Le parcours complet : de l'enfance au Kasaï à la dernière lettre, environ 30 minutes. Tu es un témoin silencieux, au milieu des vraies photos et des vrais sons.</p>
     <div class="bar"><i id="prog"></i></div>
     <p id="status" class="note" aria-live="polite">Chargement des photos et des sons…</p>
     <button class="btn main" id="bCard" disabled><b>Casque iPhone (écran partagé)</b><span>Pour ton support VR. Tourne l'iPhone à l'horizontale.</span></button>
     <button class="btn" id="bXR" hidden disabled><b>Casque VR (Meta Quest)</b><span>Ouvre la VR immersive du casque.</span></button>
     <button class="btn" id="bFlat" disabled><b>Sans casque (vue 360°)</b><span>Glisse le doigt ou la souris pour regarder autour de toi.</span></button>
+    <label class="chap">Commencer à :
+      <select id="chap">
+        <option value="0">Le début (introduction)</option><option value="1">Scène 1 · L'enfance au Kasaï</option><option value="2">Scène 2 · Stanleyville</option>
+        <option value="3">Scène 3 · Le MNC et Accra</option><option value="4">Scène 4 · Le 30 juin 1960</option><option value="5">Scène 5 · La tempête</option>
+        <option value="6">Scène 6 · La chute</option><option value="7">Épilogue · La lettre à Pauline</option>
+      </select></label>
     <div class="tips">
       <h2>Avant de commencer</h2>
       <ol>
@@ -87,18 +94,29 @@ const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,200);cam
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);
 
 /* ---------- Chargement des photos et sons réels ---------- */
-const IMG={buste:'lumumba-1960-portrait.jpg',portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg'};
-const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3'};
+const IMG={buste:'lumumba-1960-portrait.jpg',portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg',
+  enfants:'enfants-mission.jpg',classe:'classe-mission.jpg',kisantu:'ecole-kisantu.jpg',stanleyville:'stanleyville.jpg',nkrumah:'nkrumah-1958.jpg',tableRonde:'table-ronde-1960.jpg',ileo:'ileo-1960.jpg',
+  soldats:'soldats-1960.jpg',leopoldville:'leopoldville-1960.jpg',tshombe:'tshombe-1960.jpg',mobutu:'mobutu-1960.png',arrete:'lumumba-arrete-1960.jpg',pauline:'pauline-1961.jpg',officiel:'lumumba-officiel.jpg'};
+const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3',
+  coq:'coq.mp3',ecrire:'machine-a-ecrire.mp3',telephone:'telephone.mp3',avion:'avion.mp3',orage:'orage.mp3',nuit:'nuit.mp3'};
+const CORE=['buste','portrait','signature','kasa','gouv','l1958','foule','applConcert','appl','hurray','riviere','aube'];
 const listener=new THREE.AudioListener();camera.add(listener);const AC=listener.context;
-const VOIX=['intro1','intro2','intro3','pont','discours1','discours2','discours3','discours4','discours5','discours6','transition'];
-const tex={},buf={};let loaded=0;const total=Object.keys(IMG).length+Object.keys(SND).length;
-const tick=()=>{loaded++;$('prog').style.width=(loaded/total*100)+'%';};
+const VOIX=['intro1','intro2','intro3','discours1','discours2','discours3','discours4','discours5','discours6','transition','baudouin',
+  's1_mere','s1_missionnaire','s1_elias','s1_narr','s2_chef','s2_lumumba','s2_narr','s3_signataire','s3_lumumba','s3_delegue','s3_narr',
+  's5_radio1','s5_radio2','s5_radio3','s5_radio4','s5_radio5','s5_conseiller','s5_lumumba','s5_narr','s6_radio1','s6_radio2','s6_lumumba','s6_narr',
+  'e_lettre1','e_lettre2','e_lettre3','e_lettre4','e_lettre5','e_lettre6','e_narr'];
+const tex={},buf={},pend={};let loaded=0;const total=CORE.length;
+const tick=()=>{loaded++;$('prog').style.width=Math.min(100,loaded/total*100)+'%';};
 const tl=new THREE.TextureLoader();
-const loadAll=Promise.all([
-  ...Object.entries(IMG).map(([k,f])=>new Promise(res=>tl.load('assets/img/'+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tex[k]=t;tick();res();},undefined,()=>{tick();res();}))),
-  ...VOIX.map(k=>fetch('assets/voix/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{buf['v_'+k]=b;}).catch(()=>{})),
-  ...Object.entries(SND).map(([k,f])=>fetch('assets/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{buf[k]=b;}).catch(()=>{}).finally(tick))
-]);
+const decode=url=>fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko)));
+function loadImg(k){return pend['i'+k]||(pend['i'+k]=new Promise(res=>tl.load('assets/img/'+IMG[k],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tex[k]=t;res();},undefined,()=>res())));}
+function loadSnd(k){return pend['s'+k]||(pend['s'+k]=decode('assets/snd/'+SND[k]).then(b=>{buf[k]=b;}).catch(()=>{}));}
+function loadVoice(k){return pend['v'+k]||(pend['v'+k]=decode('assets/voix/'+k+'.mp3').then(b=>{buf['v_'+k]=b;}).catch(()=>{}));}
+const loadKey=k=>IMG[k]?loadImg(k):loadSnd(k);
+// attendre des fichiers avant une scène (au plus 20 secondes)
+const ensure=keys=>Promise.race([Promise.all(keys.map(loadKey)),new Promise(r=>setTimeout(r,20000))]);
+const loadAll=Promise.all([...CORE.map(k=>loadKey(k).then(tick)),...VOIX.slice(0,11).map(loadVoice)]);
+loadAll.then(()=>{Object.keys(IMG).forEach(loadImg);Object.keys(SND).forEach(loadSnd);VOIX.forEach(loadVoice);});
 
 /* ---------- Outils ---------- */
 const matCache={};const mat=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
@@ -135,7 +153,8 @@ function label(text,sub,w=1.4){return canvasPanel(700,150,w,(g,W,H)=>{g.fillStyl
 
 /* ---------- Animations ---------- */
 const tweens=[];const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
-function tween(dur,fn,ez=ease){return new Promise(res=>tweens.push({t:0,dur,fn,ez,res}));}
+const SPEED=+(new URLSearchParams(location.search).get('vitesse'))||1; // pour les tests seulement
+function tween(dur,fn,ez=ease){return new Promise(res=>tweens.push({t:0,dur:dur/SPEED,fn,ez,res}));}
 
 /* ---------- Fondu, sous-titres, cartons, viseur ---------- */
 const fadeMat=basic(0,{side:THREE.BackSide,transparent:true,opacity:1,depthTest:false,depthWrite:false});
@@ -178,7 +197,7 @@ function stopAmb(f=1){amb.forEach(h=>h.stop(f));amb=[];}
 
 /* ---------- Déroulé ---------- */
 let epoch=0;const ck=e=>{if(e!==epoch)throw 'stop';};
-const wait=(ms,e)=>new Promise(r=>setTimeout(r,ms)).then(()=>ck(e));
+const wait=(ms,e)=>new Promise(r=>setTimeout(r,ms/SPEED)).then(()=>ck(e));
 const sentences=t=>t.replace(/([.!?…])\s+/g,'$1|').split('|').filter(Boolean);
 const readMs=t=>1900+t.length*58;
 async function say(e,who,tag,text,voice,pos){
@@ -192,7 +211,7 @@ async function say(e,who,tag,text,voice,pos){
 async function didas(e,text,ms){setSub('Ce qui se passe',null,text);await wait(ms||readMs(text),e);setSub();}
 
 /* =================== Construction des lieux =================== */
-const G={hall:new THREE.Group(),intro:new THREE.Group(),palace:new THREE.Group()};
+const G={hall:new THREE.Group(),intro:new THREE.Group(),palace:new THREE.Group(),memory:new THREE.Group()};
 Object.values(G).forEach(g=>{g.visible=false;scene.add(g);});
 const interactive=[];let portal,portalLabel,introPortrait,groundMat,introHemi,wall,screenKey='portrait',dust;
 const C={black:new THREE.Color(0),dawn:new THREE.Color(0xd98c5c)};
@@ -286,6 +305,7 @@ function show(name){
   Object.entries(G).forEach(([k,g])=>g.visible=k===name);
   if(name==='hall'){scene.background.set(0x140c08);scene.fog.color.set(0x140c08);scene.fog.near=14;scene.fog.far=40;rig.position.set(0,0,-1.5);}
   if(name==='intro'){scene.background.set(0);scene.fog.color.set(0);scene.fog.near=3;scene.fog.far=17;rig.position.set(0,0,0);}
+  if(name==='memory'){rig.position.set(0,0,0);}
   if(name==='palace'){scene.background.set(0xfff3d2);scene.fog.color.set(0xfff3d2);scene.fog.near=30;scene.fog.far=80;rig.position.set(0,0,8.5);}
   rig.rotation.y=0;
 }
@@ -322,9 +342,6 @@ async function intro(e){
   tween(5,k=>introPortrait.userData.mat.opacity=0.95*(1-k));
   await tween(9,k=>{scene.background.lerpColors(C.black,C.dawn,k);scene.fog.color.copy(scene.background);introHemi.intensity=0.8+k*1.6;scene.fog.far=17+k*25;});ck(e);
   await fadeTo(1,2.5);ck(e);stopAmb(2);
-  setCard('Prototype',"Dans le parcours complet, trois scènes viennent ici : l'enfance au Kasaï, Stanleyville, puis le MNC et Accra.");
-  await wait(6000,e);setCard();
-  await say(e,'Patrice Lumumba, narrateur',REC,"En janvier 1960, les Belges ont dû me libérer pour que je vienne négocier à Bruxelles. L'indépendance a été fixée au 30 juin. Venez. Ce jour-là, je vais parler.",'pont');
 }
 
 async function palace(e){
@@ -339,7 +356,7 @@ async function palace(e){
   await showPhoto('gouv');ck(e);
   await didas(e,"Tu es au fond de la salle, parmi les invités. Le roi Baudouin parle en premier.");
   room.set(0.12);
-  await say(e,'Le roi Baudouin','Authentique · traduit',"L'indépendance du Congo constitue l'aboutissement de l'œuvre conçue par le génie du roi Léopold II.");
+  await say(e,'Le roi Baudouin','Authentique · voix reconstituée',"L'indépendance du Congo constitue l'aboutissement de l'œuvre conçue par le génie du roi Léopold II.",'baudouin',new V3(0,2.2,-10.3));
   outL.set(0.9);outR.set(0.9);
   await didas(e,"Dehors, la foule qui écoute par haut-parleurs gronde.");
   play('appl',new V3(5,1.2,-3),{vol:0.45,ref:4});
@@ -370,17 +387,202 @@ async function palace(e){
   await showPhoto('signature',2.5);ck(e);
   await say(e,'Patrice Lumumba, narrateur',REC,"Ce jour-là, j'ai dit tout haut ce que mon peuple pensait tout bas. Le soir même, j'ai tendu la main au roi et porté un toast avec lui. Mais en Belgique et ailleurs, certains ne me l'ont jamais pardonné. L'indépendance avait cinq jours quand tout a commencé à vaciller.",'transition');
   await wait(1500,e);
-  await fadeTo(1,2.5);ck(e);
+  await fadeTo(1,2.5);ck(e);stopAmb(1);
+}
+
+/* =================== Espace de mémoire : scènes 1, 2, 3, 5, 6 et épilogue =================== */
+// Un sol, un ciel, et les vraies photos d'archives qui apparaissent autour du visiteur.
+const M={g:G.memory,photos:{}};
+function buildMemory(){
+  const g=M.g;
+  M.groundMat=new THREE.MeshLambertMaterial({color:0x8e3b18});
+  const gnd=new THREE.Mesh(new THREE.CircleGeometry(40,48),M.groundMat);gnd.rotation.x=-Math.PI/2;g.add(gnd);
+  M.hemi=new THREE.HemisphereLight(0xffe2c0,0x6a3418,1.8);g.add(M.hemi);
+  const pts=new Float32Array(1200);for(let i=0;i<1200;i+=3){pts[i]=(Math.random()-0.5)*20;pts[i+1]=Math.random()*5;pts[i+2]=(Math.random()-0.5)*20;}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pts,3));
+  M.dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xe0b080,size:0.022,transparent:true,opacity:0.45}));g.add(M.dust);
+}
+const SLOT={c:0,l:-0.85,r:0.85,ll:-1.7,rr:1.7};
+function mem(bg,ground,light,{near=6,far=40}={}){
+  show('memory');scene.background.set(bg);scene.fog.color.set(bg);scene.fog.near=near;scene.fog.far=far;
+  M.groundMat.color.set(ground);M.hemi.intensity=light;
+  for(const p of Object.values(M.photos)){p.visible=false;p.userData.mat.opacity=0;}
+}
+async function photoAt(key,slot='c',{h=2.4,dist=4.6,y=1.75,dur=2,bright=1}={}){
+  if(!tex[key])await loadImg(key);
+  let p=M.photos[key];
+  if(!p){p=photo(key,h,{soft:true});M.photos[key]=p;M.g.add(p);}
+  const a=SLOT[slot]??slot;p.position.set(Math.sin(a)*dist,y,-Math.cos(a)*dist);p.lookAt(0,y,0);
+  p.userData.mat.color.setScalar(bright);p.visible=true;p.scale.setScalar(1);
+  tween(40,k=>p.scale.setScalar(1+k*0.05),t=>t);
+  const o=p.userData.mat.opacity;await tween(dur,k=>p.userData.mat.opacity=lerp(o,0.97,k));
+}
+async function hidePhoto(key,dur=1.5){const p=M.photos[key];if(!p||!p.visible)return;const o=p.userData.mat.opacity;await tween(dur,k=>p.userData.mat.opacity=o*(1-k));p.visible=false;}
+async function hideAll(dur=1.5){await Promise.all(Object.keys(M.photos).map(k=>hidePhoto(k,dur)));}
+async function knowBox(e,text){setSub('À savoir',null,text);await wait(readMs(text)+1200,e);setSub();await wait(300,e);}
+const N='Patrice Lumumba, narrateur';
+async function chapter(e,title,place){
+  setCard(title,place);await fadeTo(0,2);ck(e);await wait(4200,e);setCard();await wait(600,e);
+}
+async function closeChapter(e){await wait(1200,e);await fadeTo(1,2.5);ck(e);stopAmb(2);await hideAll(0.1);}
+
+async function scene1(e){
+  await ensure(['enfants','classe','kisantu','coq']);
+  mem(0xe9a66e,0x8e3b18,2.2,{near:8,far:45});
+  play('aube',new V3(4,4,-8),{vol:0.45,loop:true,ref:6,fadeIn:3});
+  play('riviere',new V3(-9,0.3,6),{vol:0.25,loop:true,ref:4,fadeIn:3});
+  await chapter(e,'Scène 1 · L\'enfance','Onalua, Kasaï, au début des années 1930.');
+  play('coq',new V3(-5,1,-4),{vol:0.8,ref:4});
+  photoAt('enfants','c');
+  await didas(e,"Un village au lever du jour. Fumée des feux, poules, chèvres. La mère appelle un garçon maigre et vif.");
+  await say(e,'La mère, Julienne Wamato Lomendja','Reconstitution · en tetela, traduit',"Okit'Asombo ! Ne traîne pas, l'école t'attend.",'s1_mere',new V3(-2,1.6,-3));
+  await hidePhoto('enfants');
+  photoAt('classe','c',{h:2.2});photoAt('kisantu','r',{h:2.4});
+  await didas(e,"Une classe de mission. Un missionnaire fait réciter la leçon en français. Le petit Élias pose une question de trop.");
+  await say(e,'Le missionnaire','Reconstitution',"On ne discute pas, on apprend.",'s1_missionnaire',new V3(2,1.7,-4));
+  await say(e,'Élias, à voix basse','Reconstitution',"Moi, je veux tout lire. Tous les livres.",'s1_elias',new V3(-1,1.1,-2));
+  await knowBox(e,"Lumumba fréquente une école protestante, puis une école de mission catholique. Il parlera le tetela, le français, le lingala, le swahili et le tshiluba.");
+  await hideAll(2);
+  await photoAt('buste','c',{h:2.3,dist:4.2});
+  await say(e,N,REC,"À l'école des missions, on nous apprenait à obéir. Moi, j'ai surtout appris à lire. Et quand on sait lire, on commence à poser des questions. Pour trouver du travail, j'ai quitté mon village. Je suis parti vers la ville.",'s1_narr');
+  await closeChapter(e);
+}
+async function scene2(e){
+  await ensure(['stanleyville','ecrire']);
+  mem(0xd9c9a8,0x6e5a44,2.4,{near:10,far:50});
+  play('ecrire',new V3(2,1.2,-2.5),{vol:0.5,loop:true,ref:3,fadeIn:2});
+  play('foule',new V3(-8,2,5),{vol:0.15,loop:true,ref:5,fadeIn:3,lowpass:700});
+  await chapter(e,'Scène 2 · Stanleyville','Le postier qui écrit, entre 1945 et 1956.');
+  photoAt('stanleyville','c',{h:2.6});
+  await didas(e,"Stanleyville, aujourd'hui Kisangani. Au bureau de poste, les tampons claquent et la machine à écrire cliquette. Lumumba trie le courrier, vite et proprement.");
+  await say(e,'Le chef de service belge','Reconstitution',"Lumumba, vous êtes rapide. Dommage que vous parliez autant.",'s2_chef',new V3(3,1.7,-3));
+  await hidePhoto('stanleyville');
+  mem(0x3a2a1c,0x3a2a1c,1.0,{near:6,far:30});
+  photoAt('l1958','c',{h:2.5,bright:0.95});
+  await didas(e,"Le soir, à la lampe à pétrole, il écrit des articles et des poèmes pour des journaux congolais. Puis, au cercle des « évolués », il prend la parole.");
+  await say(e,'Patrice Lumumba','Reconstitution',"On nous dit « évolués ». Mais évolués vers quoi, si nous restons des citoyens de seconde zone dans notre propre pays ?",'s2_lumumba',new V3(0,1.8,-4.4));
+  await knowBox(e,"En 1956, après un voyage en Belgique, il est arrêté pour détournement de fonds à la poste et condamné à douze mois de prison.");
+  await say(e,N,REC,"J'ai fait des erreurs, et je les ai payées en prison. Mais la prison m'a appris une chose : ce n'est pas un homme seul qu'il faut changer, c'est tout un système. Je suis parti à Léopoldville, la capitale. Et là, nous avons fondé un parti.",'s2_narr');
+  await closeChapter(e);
+}
+async function scene3(e){
+  await ensure(['ileo','nkrumah','tableRonde','ecrire']);
+  mem(0x2e2018,0x3a2418,1.2,{near:6,far:30});
+  play('ecrire',new V3(-2,1.2,-3),{vol:0.3,loop:true,ref:3,fadeIn:2});
+  await chapter(e,'Scène 3 · 1958','Léopoldville, puis Accra : le MNC et l\'Afrique qui se lève.');
+  photoAt('ileo','l',{h:2.4});photoAt('l1958','r',{h:2.4});
+  await didas(e,"Léopoldville, octobre 1958. Une salle enfumée. Autour d'une table, des hommes signent la charte du Mouvement national congolais : Lumumba, Cyrille Adoula, Joseph Iléo et d'autres.");
+  await say(e,'Un des signataires','Reconstitution',"Un parti pour tout le Congo. Pas un parti de tribu, pas un parti de région.",'s3_signataire',new V3(-2,1.6,-3));
+  stopAmb(1.5);await hideAll(1.5);
+  mem(0xf1dfb8,0x8a6a40,2.4,{near:12,far:50});
+  const crowd=play('foule',new V3(0,1.5,3),{vol:0.35,loop:true,ref:5,fadeIn:2});
+  photoAt('nkrumah','l',{h:2.6});
+  await didas(e,"Accra, décembre 1958. La Conférence des peuples africains, organisée par Kwame Nkrumah. Des drapeaux de toute l'Afrique. Au pupitre, Lumumba mène la délégation congolaise.");
+  crowd.set(0.08);
+  await photoAt('buste','c',{h:2.4});
+  await say(e,'Patrice Lumumba','Authentique · 11 décembre 1958, traduit de l\'anglais',"Le Congo ne peut plus être traité comme une colonie, exploitée ou peuplée de colons. À bas le colonialisme et l'impérialisme !",'s3_lumumba',new V3(0,1.8,-4.6));
+  play('applConcert',new V3(-4,1.4,2),{vol:0.8,ref:5});play('appl',new V3(4,1.4,1),{vol:0.7,ref:4});crowd.set(0.5);
+  await wait(3500,e);
+  await say(e,'Un délégué, près de toi','Reconstitution',"Celui-là, le Congolais, retenez son nom.",'s3_delegue',new V3(1.2,1.5,0.6));
+  crowd.set(0.15);await hideAll(2);
+  photoAt('tableRonde','c',{h:2.4});
+  await say(e,N,REC,"À Accra, j'ai compris que le Congo n'était pas seul. Toute l'Afrique se levait. En octobre 1959, après des émeutes à Stanleyville, les Belges m'ont de nouveau mis en prison. Mais en janvier 1960, ils ont dû me libérer pour que je vienne négocier à Bruxelles. L'indépendance a été fixée au 30 juin. Venez. Ce jour-là, je vais parler.",'s3_narr');
+  await closeChapter(e);
+}
+async function scene5(e){
+  await ensure(['soldats','leopoldville','tshombe','telephone','ecrire']);
+  mem(0x0c1220,0x141820,0.7,{near:5,far:26});
+  play('ecrire',new V3(3,1.2,1),{vol:0.25,loop:true,ref:3,fadeIn:2});
+  await chapter(e,'Scène 5 · La tempête','Léopoldville, juillet et août 1960. Le bureau du Premier ministre, la nuit.');
+  const ring=()=>play('telephone',new V3(-2.5,1,-1.5),{vol:0.6,ref:3});
+  ring();
+  await didas(e,"Les téléphones sonnent sans arrêt. Une carte du Congo couverte d'épingles. Lumumba, chemise ouverte, fatigué, arpente la pièce. La radio donne les nouvelles.");
+  const R=(id,t,pos)=>say(e,'La radio','Faits vérifiés · voix reconstituée',t,id,pos||new V3(2.5,1.3,-2));
+  photoAt('soldats','l',{bright:0.9});
+  await R('s5_radio1',"5 juillet : mutinerie des soldats de la Force publique au camp Léopold II, contre leurs officiers belges.");
+  photoAt('leopoldville','r',{bright:0.9});
+  await R('s5_radio2',"10 juillet : la Belgique envoie ses troupes au Congo.");
+  ring();await hidePhoto('soldats');photoAt('tshombe','l',{bright:0.9});
+  await R('s5_radio3',"11 juillet : Moïse Tshombe proclame l'indépendance du Katanga.");
+  await R('s5_radio4',"Le Conseil de sécurité des Nations unies décide d'envoyer une force au Congo.");
+  await R('s5_radio5',"Août : le Sud-Kasaï fait à son tour sécession.");
+  ring();
+  await say(e,'Un conseiller','Reconstitution',"L'ONU refuse d'intervenir au Katanga, Monsieur le Premier ministre.",'s5_conseiller',new V3(-1.5,1.7,0.5));
+  await hideAll(1.5);photoAt('officiel','c',{h:2.3,bright:0.9});
+  await say(e,'Patrice Lumumba, au téléphone','Reconstitution',"Alors nous irons seuls. Le Congo est un et indivisible. Personne ne nous découpera en morceaux.",'s5_lumumba',new V3(0,1.7,-4.4));
+  await knowBox(e,"L'ONU déploie une force mais refuse d'aider Lumumba à reprendre le Katanga. Il demande alors une aide à l'Union soviétique, ce qui inquiète les États-Unis et la Belgique. En août 1960, l'armée qu'il envoie contre le Sud-Kasaï commet des massacres de civils.");
+  stopAmb(2);
+  await say(e,N,REC,"Je voulais sauver l'unité du pays à tout prix. Et le prix a été lourd, y compris pour des innocents au Kasaï. Pendant ce temps, à Bruxelles, à Washington et ici même, on préparait ma chute.",'s5_narr');
+  await closeChapter(e);
+}
+async function scene6(e){
+  await ensure(['mobutu','arrete','nuit','orage','avion']);
+  // Tableau 1 : la résidence
+  mem(0x080c14,0x10141a,0.6,{near:5,far:24});
+  play('nuit',new V3(-6,1,-4),{vol:0.35,loop:true,ref:5,fadeIn:3});
+  await chapter(e,'Scène 6 · La chute','De septembre 1960 au 17 janvier 1961. Aucune violence n\'est montrée.');
+  photoAt('mobutu','c',{h:2.5,bright:0.85});
+  await didas(e,"Une villa, la nuit. Dehors, deux cercles de soldats : des casques bleus de l'ONU, et derrière eux les soldats de Mobutu. Lumumba est assigné à résidence.");
+  await say(e,'La radio','Faits vérifiés · voix reconstituée',"5 septembre : le président Kasa-Vubu révoque le Premier ministre Patrice Lumumba.",'s6_radio1',new V3(2,1.3,-1.5));
+  await say(e,'La radio','Faits vérifiés · voix reconstituée',"14 septembre : le colonel Joseph Mobutu annonce qu'il prend le pouvoir.",'s6_radio2',new V3(2,1.3,-1.5));
+  stopAmb(2);await hideAll(2);
+  // Tableau 2 : la fuite
+  mem(0x05070b,0x0b0d10,0.4,{near:4,far:18});
+  play('orage',null,{vol:0.55,loop:true,fadeIn:2});
+  await didas(e,"Du 27 novembre au 1er décembre 1960. Une nuit de pluie. Un convoi de voitures sans phares. Lumumba et sa femme Pauline veulent rejoindre Stanleyville. Au bord de la rivière Sankuru, des soldats surgissent.");
+  await say(e,'Patrice Lumumba, aux soldats','Reconstitution',"Laissez ma femme. C'est moi que vous cherchez.",'s6_lumumba',new V3(0.6,1.4,-1.2));
+  stopAmb(3);
+  await photoAt('arrete','c',{h:2.4,bright:0.85});
+  await knowBox(e,"Image d'actualités du 5 décembre 1960 : Lumumba, arrêté, est conduit vers le camp militaire de Thysville.");
+  await hideAll(2);
+  // Tableau 3 : le camp Hardy
+  mem(0x020203,0x0a0a0a,0.3,{near:3,far:12});
+  play('nuit',new V3(0,3,-6),{vol:0.12,loop:true,ref:5,fadeIn:3,lowpass:1200});
+  await didas(e,"Le camp Hardy, à Thysville. Une cellule nue, une petite fenêtre en hauteur. Lumumba, amaigri, est détenu avec Maurice Mpolo et Joseph Okito. Il écrit sur une feuille posée sur ses genoux.",9000);
+  stopAmb(2);
+  // Tableau 4 : le dernier vol
+  play('avion',null,{vol:0.6,loop:false,fadeIn:2});
+  await didas(e,"17 janvier 1961. Tu es assis au fond d'un avion. Les trois prisonniers sont là, les mains liées. L'avion se pose à Élisabethville, au Katanga. Les prisonniers sont emmenés. Tu restes seul.",11000);
+  await fadeTo(1,3);ck(e);stopAmb(2);
+  await wait(10000,e);
+  await say(e,N,'Reconstitution · faits vérifiés',"Le soir du 17 janvier 1961, près d'Élisabethville, Maurice Mpolo, Joseph Okito et moi avons été fusillés. Des autorités katangaises ont donné l'ordre, des officiers belges étaient présents. Pour effacer toute trace, on a fait disparaître nos corps. Pendant des semaines, on a fait croire au monde que je m'étais évadé. J'avais trente-cinq ans.",'s6_narr');
+  await knowBox(e,"En 2001, une commission d'enquête parlementaire belge a conclu à la « responsabilité morale » de la Belgique, qui a présenté ses excuses en 2002.");
+  await hideAll(0.1);
+}
+async function epilogue(e){
+  await ensure(['pauline','officiel']);
+  mem(0x050403,0x15100c,0.5,{near:4,far:16});
+  setCard('Épilogue','La dernière lettre à Pauline. Camp Hardy, Thysville, fin 1960 ou janvier 1961.');
+  await fadeTo(0,2.5);ck(e);await wait(4500,e);setCard();
+  photoAt('pauline','r',{h:2.2,bright:0.8,dur:3});
+  await didas(e,"La cellule est vide. Une feuille de papier est posée sur le sol, éclairée par un rayon de lumière. Les mots s'écrivent lentement pendant que sa voix les lit.");
+  const T='Authentique · lettre à Pauline';
+  const L=["Je t'écris ces mots sans savoir s'ils te parviendront, quand ils te parviendront et si je serai en vie lorsque tu les liras.","Sans dignité, il n'y a pas de liberté.","L'histoire dira un jour son mot, mais ce ne sera pas l'histoire qu'on enseignera à Bruxelles, Washington, Paris ou aux Nations Unies, mais celle qu'on enseignera dans les pays affranchis du colonialisme et de ses fantoches. L'Afrique écrira sa propre histoire et elle sera au nord et au sud du Sahara une histoire de gloire et de dignité.","Ne me pleure pas, ma compagne.","Je préfère mourir la tête haute, la foi inébranlable et la confiance profonde dans la destinée de mon pays.","Vive le Congo ! Vive l'Afrique !"];
+  for(let i=0;i<L.length;i++){await say(e,'Patrice Lumumba',T,L[i],'e_lettre'+(i+1));await wait(800,e);}
+  await hidePhoto('pauline',3);
+  // retour à la terre rouge de l'intro, sous un ciel d'aube
+  play('aube',new V3(4,4,-8),{vol:0.4,loop:true,ref:6,fadeIn:6});
+  const c0=new THREE.Color(0x050403),c1=new THREE.Color(0xd98c5c),g0=new THREE.Color(0x15100c),g1=new THREE.Color(0x8e3b18);
+  await tween(8,k=>{scene.background.lerpColors(c0,c1,k);scene.fog.color.copy(scene.background);scene.fog.far=16+k*30;M.groundMat.color.lerpColors(g0,g1,k);M.hemi.intensity=0.5+k*1.7;});ck(e);
+  await photoAt('buste','c',{h:2.3,dist:4.2,dur:3});
+  await say(e,N,'Reconstitution · faits vérifiés',"De moi, ils n'ont presque rien laissé. Une seule dent, gardée en Belgique pendant soixante ans. Elle a été rendue à ma famille, et le 30 juin 2022, jour anniversaire de l'indépendance, elle a été inhumée à Kinshasa. Mais ce qu'ils voulaient faire disparaître, mes idées, vous les emportez maintenant avec vous. Merci d'avoir marché avec moi.",'e_narr');
+  await hidePhoto('buste',4);
+  setCard('Patrice Émery Lumumba','2 juillet 1925 – 17 janvier 1961');
+  await wait(7000,e);setCard();
+  await fadeTo(1,3);ck(e);stopAmb(2);await hideAll(0.1);
 }
 
 let played=false;
+const CHAPTERS=[intro,scene1,scene2,scene3,palace,scene5,scene6,epilogue];
 async function startExperience(){
   const e=++epoch;setCard();setSub();
+  const from=Math.max(0,+($('chap').value||0));
   try{
     await fadeTo(1,1.2);ck(e);
-    await intro(e);await palace(e);
-    setCard('Fin du prototype',"Merci d'avoir marché avec Lumumba. Prochaine étape : les autres scènes du parcours.");
-    await wait(5000,e);setCard();
+    for(const ch of CHAPTERS.slice(from)){window.__museum.log.push(ch.name);await ch(e);ck(e);}
+    window.__museum.log.push("fin");
+    setCard('Merci',"Le parcours Patrice Lumumba est terminé. D'autres figures des indépendances africaines rejoindront bientôt le musée.");
+    await wait(6000,e);setCard();
     played=true;portalLabel.userData.redraw(true);show('hall');await fadeTo(0,2);
   }catch(x){if(x!=='stop')console.error(x);}
 }
@@ -457,7 +659,7 @@ addEventListener('resize',onResize);addEventListener('orientationchange',()=>set
 
 /* =================== Démarrage et boucle =================== */
 loadAll.then(()=>{
-  buildHall();buildIntro();buildPalace();show('hall');fadeMat.opacity=0;
+  buildHall();buildIntro();buildPalace();buildMemory();show('hall');fadeMat.opacity=0;
   const miss=Object.keys(SND).filter(k=>!buf[k]).length+Object.keys(IMG).filter(k=>!tex[k]).length;
   $('status').textContent=miss?`Prêt (${miss} fichier(s) n'ont pas pu être chargés).`:'Prêt. Choisis un mode pour commencer.';
   ['bCard','bFlat','bXR'].forEach(id=>$(id).disabled=false);
@@ -471,7 +673,7 @@ renderer.setAnimationLoop(()=>{
   if(mode!=='menu')gaze(dt);
   if(mode==='cardboard'&&!renderer.xr.isPresenting)stereo.render(scene,camera);else renderer.render(scene,camera);
 });
-window.__museum={startExperience,show,fade:v=>fadeMat.opacity=v,rig,showPhoto,G};
+window.__museum={log:[],startExperience,show,fade:v=>fadeMat.opacity=v,rig,showPhoto,G};
 }
 </script>
 </body>

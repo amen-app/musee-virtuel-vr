@@ -12,6 +12,21 @@ Tous les fichiers viennent de Wikimedia Commons et sont dans le domaine public o
 | lumumba-1958.jpg | [Patrice Lumumba in 1958.jpg](https://commons.wikimedia.org/wiki/File:Patrice_Lumumba_in_1958.jpg) | Présence Congolaise | Domaine public |
 | lumumba-foule-1960.jpg | [Lumumba waves to supporters.jpg](https://commons.wikimedia.org/wiki/File:Lumumba_waves_to_supporters.jpg) | Congo Indépendant | Domaine public |
 
+| enfants-mission.jpg | [Congo Balolo Mission missionary and village boys](https://commons.wikimedia.org/wiki/File:Congo_Balolo_Mission_missionary_and_village_boys,_Congo,_ca._1900-1910_(IMP-CSCNWW33-OS11-63).jpg) | Auteur inconnu | Domaine public |
+| classe-mission.jpg | [Children sitting in a classroom, Congo, ca.1914](https://commons.wikimedia.org/wiki/File:Children_sitting_in_a_classroom,_Congo,_ca.1914_(IMP-YDS-RG101-035-0000-0153).jpg) | Auteur inconnu | Domaine public |
+| ecole-kisantu.jpg | [School in Kisantu, Belgian Congo](https://commons.wikimedia.org/wiki/File:School_in_Kisantu,_Belgian_Congo.jpg) | Auteur inconnu | Domaine public |
+| stanleyville.jpg | [Stanleyville Compagnie Maritime Belge du Congo](https://commons.wikimedia.org/wiki/File:Stanleyville_Compagnie_Maritime_Belge_du_Congo,_asset_O2S7tDVRFUFRSUc5OHUqLaJI.jpg) | Louis Claes | Domaine public |
+| nkrumah-1958.jpg | [A Portrait of Dr. Nkrumah](https://commons.wikimedia.org/wiki/File:A_Portrait_of_Dr._Nkrumah.jpg) | Auteur inconnu | Domaine public |
+| table-ronde-1960.jpg | [De Ronde Tafel Conferentie te Brussel 910-9788](https://commons.wikimedia.org/wiki/File:De_Ronde_Tafel_Conferentie_te_Brussel,_Bestanddeelnr_910-9788.jpg) | Anefo | CC0 |
+| ileo-1960.jpg | [Joseph Iléo, 1960](https://commons.wikimedia.org/wiki/File:Joseph_Il%C3%A9o,_1960.jpg) | Anefo | CC0 |
+| soldats-1960.jpg | [Congolese troops occupy the streets](https://commons.wikimedia.org/wiki/File:Congolese_troops_occupy_the_streets.jpg) | Universal Studios | CC0 |
+| leopoldville-1960.jpg | [Smoldering wreckage in Léopoldville](https://commons.wikimedia.org/wiki/File:Smoldering_wreckage_in_L%C3%A9opoldville.jpg) | US Army | Domaine public |
+| tshombe-1960.jpg | [Moïse Tshombe at the Round Table Conference](https://commons.wikimedia.org/wiki/File:Mo%C3%AFse_Tshombe_at_the_Belgo-Congolese_Round_Table_Conference.jpg) | Anefo | CC0 |
+| mobutu-1960.png | [Mobutu at press conference, 14 September 1960](https://commons.wikimedia.org/wiki/File:Joseph-D%C3%A9sir%C3%A9_Mobutu_at_press_conference_on_September_14,_1960_asserting_control_over_DRC_goverment.png) | Auteur inconnu | Domaine public |
+| lumumba-arrete-1960.jpg | [Lumumba arrested](https://commons.wikimedia.org/wiki/File:Lumumba_arrested.jpg) | Universal Studios | CC0 |
+| pauline-1961.jpg | [Pauline Opango Lumumba, 14 février 1961](https://commons.wikimedia.org/wiki/File:Pauline_Opango_Lumumba_mourning_spouse_in_February_14_L%C3%A9opoldville_march.jpg) | United Press International | Domaine public |
+| lumumba-officiel.jpg | [Patrice Lumumba official portrait](https://commons.wikimedia.org/wiki/File:Patrice_Lumumba_official_portrait.jpg) | Gouvernement du Congo | Domaine public |
+
 ## Sons
 | Fichier | Source | Auteur | Licence |
 |---|---|---|---|
@@ -20,10 +35,16 @@ Tous les fichiers viennent de Wikimedia Commons et sont dans le domaine public o
 | acclamations.mp3 | [Clapping hurray.ogg](https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg) | starlite | Domaine public |
 | foule.mp3 | [Festival concert people crowd.ogg](https://commons.wikimedia.org/wiki/File:Festival_concert_people_crowd.ogg) | stephan | Domaine public |
 | riviere.mp3 | [433589 jackthemurray stream-river-water-up-close.wav](https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav) | jackthemurray | CC0 |
+| coq.mp3 | [Medium rooster crowing](https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg) | alys | Domaine public |
+| machine-a-ecrire.mp3 | [WWS Typewriter](https://commons.wikimedia.org/wiki/File:WWS_Typewriter.ogg) | Work With Sounds / Konrad Gutkowski | CC BY 4.0 |
+| telephone.mp3 | [WWS Automatic telephone Iskra Eta 80 ringing](https://commons.wikimedia.org/wiki/File:WWS_AutomatictelephoneIskraEta80ringing.ogg) | Work With Sounds / Musée technique de Slovénie | CC BY 4.0 |
+| avion.mp3 | [Propeller plane and birds singing](https://commons.wikimedia.org/wiki/File:Propeller_plane_and_birds_singing.ogg) | ezwa | Domaine public |
+| orage.mp3 | [rbh thunder storm](https://commons.wikimedia.org/wiki/File:Rhumphries_-_rbh-thunder-storm.ogg) | RHumphries | CC BY 3.0 |
+| nuit.mp3 | [Nature sounds ambience in a Dordogne pond](https://commons.wikimedia.org/wiki/File:Nature_sounds_ambience_in_a_Dordogne_pond.ogg) | Glaneur de sons | CC BY 3.0 |
 | aube-oiseaux.mp3 | [Royal Natal National Park dawn chorus](https://commons.wikimedia.org/wiki/File:Royal_Natal_National_Park_dawn_chorus_(W1CDR0001146_BD3).ogg) | British Library | CC BY 4.0 |
 
 ## Textes
 Les paroles marquées « Authentique » sont des extraits du discours de Patrice Lumumba du 30 juin 1960 et d'une phrase du discours du roi Baudouin du même jour. Les paroles marquées « Reconstitution » sont écrites pour le musée.
 
 ## Voix
-Voix du narrateur : voix de synthèse gratuite (Microsoft « Henri », via edge-tts), pour le prototype seulement. Ce n'est pas la voix de Lumumba.
+Voix du narrateur et des personnages : voix de synthèse gratuites (Microsoft Henri, Denise, Eloise, Gérard, Charline, Jean, Antoine, via edge-tts), pour le prototype seulement. Ce n'est pas la voix de Lumumba.
