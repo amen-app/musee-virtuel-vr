@@ -95,8 +95,8 @@ const rig=new THREE.Group();rig.add(camera);scene.add(rig);
 
 /* ---------- Chargement des photos et sons réels ---------- */
 const IMG={buste:'lumumba-1960-portrait.jpg',portrait:'lumumba-1960.jpg',signature:'signature-30-juin-1960.jpg',kasa:'kasavubu-30-juin-1960.jpg',gouv:'gouvernement-1960.jpg',l1958:'lumumba-1958.jpg',foule:'lumumba-foule-1960.jpg',
-  enfants:'enfants-mission.jpg',classe:'classe-mission.jpg',kisantu:'ecole-kisantu.jpg',stanleyville:'stanleyville.jpg',nkrumah:'nkrumah-1958.jpg',tableRonde:'table-ronde-1960.jpg',ileo:'ileo-1960.jpg',
-  soldats:'soldats-1960.jpg',leopoldville:'leopoldville-1960.jpg',tshombe:'tshombe-1960.jpg',mobutu:'mobutu-1960.png',arrete:'lumumba-arrete-1960.jpg',pauline:'pauline-1961.jpg',officiel:'lumumba-officiel.jpg'};
+  enfants:'enfants-mission.jpg',classe:'classe-mission.jpg',kisantu:'ecole-kisantu.jpg',nkrumah:'nkrumah-1958.jpg',tableRonde:'table-ronde-1960.jpg',ileo:'ileo-1960.jpg',
+  soldats:'soldats-1960.jpg',leopoldville:'leopoldville-1960.jpg',tshombe:'tshombe-1960.jpg',mobutu:'mobutu-1960.png',arrete:'lumumba-arrete-1960.jpg',officiel:'lumumba-officiel.jpg'};
 const SND={applConcert:'applaudissements-concert.mp3',appl:'applaudissements.mp3',hurray:'acclamations.mp3',foule:'foule.mp3',riviere:'riviere.mp3',aube:'aube-oiseaux.mp3',
   coq:'coq.mp3',ecrire:'machine-a-ecrire.mp3',telephone:'telephone.mp3',avion:'avion.mp3',orage:'orage.mp3',nuit:'nuit.mp3'};
 const CORE=['buste','portrait','signature','kasa','gouv','l1958','foule','applConcert','appl','hurray','riviere','aube'];
@@ -448,15 +448,13 @@ async function scene1(e){
   await closeChapter(e);
 }
 async function scene2(e){
-  await ensure(['stanleyville','ecrire']);
+  await ensure(['ecrire']);
   mem(0xd9c9a8,0x6e5a44,2.4,{near:10,far:50});
   play('ecrire',new V3(2,1.2,-2.5),{vol:0.5,loop:true,ref:3,fadeIn:2});
   play('foule',new V3(-8,2,5),{vol:0.15,loop:true,ref:5,fadeIn:3,lowpass:700});
   await chapter(e,'Scène 2 · Stanleyville','Le postier qui écrit, entre 1945 et 1956.');
-  photoAt('stanleyville','c',{h:2.6});
   await didas(e,"Stanleyville, aujourd'hui Kisangani. Au bureau de poste, les tampons claquent et la machine à écrire cliquette. Lumumba trie le courrier, vite et proprement.");
   await say(e,'Le chef de service belge','Reconstitution',"Lumumba, vous êtes rapide. Dommage que vous parliez autant.",'s2_chef',new V3(3,1.7,-3));
-  await hidePhoto('stanleyville');
   mem(0x3a2a1c,0x3a2a1c,1.0,{near:6,far:30});
   photoAt('l1958','c',{h:2.5,bright:0.95});
   await didas(e,"Le soir, à la lampe à pétrole, il écrit des articles et des poèmes pour des journaux congolais. Puis, au cercle des « évolués », il prend la parole.");
@@ -550,16 +548,14 @@ async function scene6(e){
   await hideAll(0.1);
 }
 async function epilogue(e){
-  await ensure(['pauline','officiel']);
+  await ensure(['officiel']);
   mem(0x050403,0x15100c,0.5,{near:4,far:16});
   setCard('Épilogue','La dernière lettre à Pauline. Camp Hardy, Thysville, fin 1960 ou janvier 1961.');
   await fadeTo(0,2.5);ck(e);await wait(4500,e);setCard();
-  photoAt('pauline','r',{h:2.2,bright:0.8,dur:3});
   await didas(e,"La cellule est vide. Une feuille de papier est posée sur le sol, éclairée par un rayon de lumière. Les mots s'écrivent lentement pendant que sa voix les lit.");
   const T='Authentique · lettre à Pauline';
   const L=["Je t'écris ces mots sans savoir s'ils te parviendront, quand ils te parviendront et si je serai en vie lorsque tu les liras.","Sans dignité, il n'y a pas de liberté.","L'histoire dira un jour son mot, mais ce ne sera pas l'histoire qu'on enseignera à Bruxelles, Washington, Paris ou aux Nations Unies, mais celle qu'on enseignera dans les pays affranchis du colonialisme et de ses fantoches. L'Afrique écrira sa propre histoire et elle sera au nord et au sud du Sahara une histoire de gloire et de dignité.","Ne me pleure pas, ma compagne.","Je préfère mourir la tête haute, la foi inébranlable et la confiance profonde dans la destinée de mon pays.","Vive le Congo ! Vive l'Afrique !"];
   for(let i=0;i<L.length;i++){await say(e,'Patrice Lumumba',T,L[i],'e_lettre'+(i+1));await wait(800,e);}
-  await hidePhoto('pauline',3);
   // retour à la terre rouge de l'intro, sous un ciel d'aube
   play('aube',new V3(4,4,-8),{vol:0.4,loop:true,ref:6,fadeIn:6});
   const c0=new THREE.Color(0x050403),c1=new THREE.Color(0xd98c5c),g0=new THREE.Color(0x15100c),g1=new THREE.Color(0x8e3b18);
